@@ -823,11 +823,9 @@ io.on('connection', (socket) => {
     if (!intercepted) {
       currentRoom.turn = (currentRoom.turn + 1) % 4;
       broadcastRoomState(currentRoom, { type: 'discard', actorSeat: pSeat, card });
-      scheduleRoomTimeout(roomRef(currentRoom), () => processTurn(currentRoom), 650);
+      scheduleRoomTimeout(currentRoom, () => processTurn(currentRoom), 650);
     }
   });
-
-  function roomRef(r) { return r; }
 
   function handleLeaveOrDisconnect() {
     if (!currentRoom) return;
