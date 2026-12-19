@@ -92,7 +92,7 @@
       display: grid; place-items: center; padding: 14px;
     }
     .sheet {
-      width: 100%; max-width: 420px; max-height: calc(100dvh - 28px); overflow-y: auto;
+      width: 100%; max-width: 440px; max-height: calc(100dvh - 28px); overflow-y: auto;
       background: linear-gradient(180deg, rgba(22, 53, 46, 0.97), rgba(9, 23, 20, 0.99));
       border: 1px solid var(--line); border-radius: 22px; padding: 22px 20px;
       box-shadow: var(--shadow); text-align: left;
@@ -293,6 +293,9 @@
 
     .row-item { display: flex; justify-content: space-between; padding: 7px 2px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 12px; }
     .row-item.leader { color: var(--gold-hi); font-weight: 700; }
+
+    .reveal-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
+    .reveal-hand .card { width: 42px; height: 60px; }
   </style>
 </head>
 <body class="pre-login">
@@ -375,6 +378,7 @@
       <p class="sheet-caption" id="announceTitle" style="color:var(--gold-hi); font-weight:700;">ROUND WINNER</p>
       <h2 class="sheet-title" id="announceWinnerName">Player 1</h2>
       <div id="announceWinningsText" style="font-size:22px; font-weight:700; color:var(--jade); margin-top:8px;">+$15.00</div>
+      <div id="announceWinningHand" class="reveal-hand"></div>
     </div>
   </div>
   <div class="scrim" id="declareModal" style="display:none;">
@@ -391,6 +395,7 @@
     <div class="sheet">
       <h2 class="sheet-title">Round Summary</h2>
       <p class="sheet-caption" id="breakdownWinnerSubtitle"></p>
+      <div id="breakdownWinningHand" class="reveal-hand" style="margin:8px 0 12px 0;"></div>
       <div id="breakdownList"></div>
       <div style="text-align:center; margin:12px 0; font-size:13px; color:var(--gold-hi); font-weight:700;">Balance: <span id="breakdownNewBalance">$100.00</span></div>
       <button class="btn-primary" style="width:100%;" onclick="closeBreakdownModal()">Continue</button>
@@ -779,11 +784,15 @@
       document.getElementById('announceTitle').innerText = d.winnerIdx === mySeat ? 'YOU WIN' : 'ROUND WINNER';
       document.getElementById('announceWinnerName').innerText = d.winnerName;
       document.getElementById('announceWinningsText').innerText = `+$${Number(d.winnings).toFixed(2)}`;
+      const hand = d.winningHand || currentGameState?.hands?.[d.winnerIdx] || [];
+      document.getElementById('announceWinningHand').innerHTML = hand.map(c => renderPokerCardHtml(c, false, 0, 1, true)).join('');
       document.getElementById('winnerAnnounceModal').style.display = 'grid';
     });
     socket.on('roundResultBreakdown', (d) => {
       document.getElementById('winnerAnnounceModal').style.display = 'none';
       document.getElementById('breakdownWinnerSubtitle').innerText = `${d.winnerName} · ${d.points} pts`;
+      const hand = d.winningHand || currentGameState?.hands?.[d.winnerIdx] || [];
+      document.getElementById('breakdownWinningHand').innerHTML = hand.map(c => renderPokerCardHtml(c, false, 0, 1, true)).join('');
       document.getElementById('breakdownList').innerHTML = d.playerNames.map((n, i) => {
         const c = d.netChanges[i];
         return `<div class="row-item"><span>${n}</span><span style="color:${c>=0?'var(--jade)':'#ff9b9b'};">${c>=0?'+':'-'}$${Math.abs(c).toFixed(2)}</span></div>`;
