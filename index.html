@@ -99,6 +99,7 @@
     }
     .sheet-title { margin: 0 0 4px 0; font-size: 20px; font-weight: 700; text-align: center; color: var(--ivory); }
     .sheet-caption { margin: 0 0 14px 0; font-size: 12px; color: var(--muted); text-align: center; }
+    .tour-hint { margin: 8px 0 0 0; font-size: 11px; color: var(--gold-hi); text-align: center; opacity: 0.92; }
 
     .seg {
       display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px;
@@ -178,9 +179,9 @@
     .center-tray.turn-focus { border-color: rgba(245, 220, 156, 0.5); }
     .center-tray.popped,
     .center-tray.drop-target {
-      position: fixed; left: 50%; top: 50%; width: min(780px, calc(100vw - 24px));
-      padding: clamp(16px, 2.6vh, 24px) clamp(16px, 2.8vw, 26px);
-      transform: translate(-50%, -50%) scale(1.02);
+      position: fixed; left: 50%; top: 50%; width: min(820px, calc(100vw - 20px));
+      padding: clamp(14px, 2.2vh, 22px) clamp(14px, 2.2vw, 22px);
+      transform: translate(-50%, -50%) scale(1.01);
       border-color: var(--gold-hi);
       background: linear-gradient(180deg, rgba(19, 48, 41, 0.99), rgba(8, 21, 18, 0.99));
       box-shadow: 0 32px 84px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(245, 220, 156, 0.35);
@@ -199,14 +200,14 @@
       border: 1px solid rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: space-between; gap: 10px;
       min-height: 76px; min-width: 0;
     }
-    .center-tray.popped .pile-box { min-height: 122px; padding: 14px 16px; }
+    .center-tray.popped .pile-box { min-height: 122px; padding: 14px 14px; gap: 10px; }
     .pile-box.discard-drop { border-style: dashed; border-color: rgba(245, 220, 156, 0.6); }
     .pile-box.drag-hover { border-style: solid; border-color: var(--jade); background: rgba(72, 184, 140, 0.22); }
     .pile-copy { text-align: left; display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
     .pile-title { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .action-pill { width: 100%; min-height: 40px; padding: 8px 10px; font-size: 12px; font-weight: 800; border-radius: 12px; }
-    .center-tray.popped .action-pill { min-height: 54px; font-size: 15px; }
+    .action-pill { width: 100%; min-height: 40px; padding: 8px 8px; font-size: 12px; font-weight: 800; border-radius: 12px; white-space: nowrap; }
+    .center-tray.popped .action-pill { min-height: 52px; font-size: 14px; }
     .tray-foot { display: none; margin-top: 10px; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
     .center-tray.popped .tray-foot { display: flex; }
 
@@ -216,16 +217,16 @@
       box-shadow: 0 8px 18px rgba(0,0,0,0.36); position: relative; flex-shrink: 0;
       user-select: none; touch-action: none; transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
-    .center-tray.popped .card { width: clamp(58px, 8.6vw, 84px); height: clamp(82px, 13.8vh, 120px); border-radius: 12px; }
+    .center-tray.popped .card { width: clamp(54px, 7.8vw, 78px); height: clamp(76px, 12.6vh, 112px); border-radius: 12px; }
     .card:active { transform: scale(0.96); }
     .card.red { color: var(--crimson); }
     .card.back { background: repeating-linear-gradient(135deg, #1b463b 0, #1b463b 6px, #123028 6px, #123028 12px); border-color: rgba(245, 220, 156, 0.6); }
     .card .corner { position: absolute; font-size: 10px; font-weight: 800; line-height: 1; text-align: center; }
-    .center-tray.popped .card .corner { font-size: 13px; }
+    .center-tray.popped .card .corner { font-size: 12px; }
     .card .corner.tl { top: 4px; left: 4px; }
     .card .corner.br { bottom: 4px; right: 4px; transform: rotate(180deg); }
     .card .pip { position: absolute; inset: 0; display: grid; place-items: center; font-size: 19px; }
-    .center-tray.popped .card .pip { font-size: 28px; }
+    .center-tray.popped .card .pip { font-size: 26px; }
     .card.drawn-flash { box-shadow: 0 0 0 2px var(--gold-hi), 0 10px 20px rgba(0,0,0,0.4); transform: translateY(-6px); }
     .card.picked { transform: translateY(-14px) !important; box-shadow: 0 0 0 2px var(--gold-hi), 0 14px 24px rgba(0,0,0,0.45); z-index: 120 !important; }
     .card.ghost-hidden { opacity: 0.2; }
@@ -242,7 +243,7 @@
     .mini-hand .card:first-child { margin-left: 0; }
 
     .discard-stack { position: relative; width: 52px; height: 72px; flex-shrink: 0; display: grid; place-items: center; }
-    .center-tray.popped .discard-stack { width: 84px; height: 118px; }
+    .center-tray.popped .discard-stack { width: 78px; height: 112px; }
     .discard-stack .card { position: relative; }
     .discard-empty { font-size: 11px; color: var(--muted); }
 
@@ -256,15 +257,15 @@
     @media (max-width: 900px) and (orientation: portrait) {
       .hud { flex-wrap: wrap; padding: 6px 8px; }
       .hud-status { order: 3; width: 100%; flex: none; margin-top: 2px; }
-      .table-stage { grid-template-rows: auto auto 1fr; gap: 8px; padding: 8px; border-radius: 20px; }
+      .table-stage { grid-template-rows: auto 1fr auto; gap: 8px; padding: 8px; border-radius: 20px; }
       .opponents { gap: 5px; }
       .seat { padding: 5px 6px; border-radius: 12px; }
       .seat-tag { display: none; }
       .mini-hand { min-height: 18px; margin-top: 2px; }
       .mini-hand .card { width: 13px; height: 19px; margin-left: -7px; }
-      .center-tray { padding: 9px 10px; }
+      .center-tray { padding: 10px; width: 100%; }
       .tray-slots { gap: 7px; }
-      .pile-box { padding: 8px; min-height: 76px; gap: 6px; }
+      .pile-box { padding: 8px; min-height: 88px; gap: 6px; }
       .discard-stack { width: 44px; height: 62px; }
       .player-dock { display: flex; flex-direction: column; justify-content: flex-end; padding: 6px 8px; }
       .hand-row { flex-wrap: wrap; align-content: center; gap: 6px 0; min-height: 0; padding-top: 6px; }
@@ -358,6 +359,7 @@
         <button class="btn-ghost" onclick="openLeaderboardModal()">Leaderboard</button>
         <button class="btn-ghost" onclick="openRulesModal()">Rules & Preview Tour</button>
       </div>
+      <p class="tour-hint" id="startTourHint">Enter the game and I'll take you for a tour.</p>
     </div>
   </div>
 
@@ -409,6 +411,7 @@
       <p class="sheet-caption" style="text-align:left; line-height:1.6;">
         Match 4 pairs (8 cards). Tap the middle tray only when you want it to pop BIG. Drag a card to Discard—or tap twice.
       </p>
+      <p class="tour-hint" style="margin:0 0 10px 0;">Enter the game and I'll take you for a tour.</p>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <button class="btn-ghost" onclick="closeRulesModal(); armPreviewTour();">Preview First Tour</button>
         <button class="btn-primary" onclick="closeRulesModal()">Close</button>
@@ -656,7 +659,12 @@
       document.body.classList.toggle('deck-focused', focused);
     }
     function toggleDeckFocus() { setDeckFocused(!document.getElementById('middleDock').classList.contains('popped')); }
-    function armPreviewTour() { tourArmed = true; tourShownThisSession = false; }
+    function armPreviewTour() {
+      tourArmed = true;
+      tourShownThisSession = false;
+      const hint = document.getElementById('startTourHint');
+      if (hint) hint.innerText = "Tour armed — enter the game and I'll take you for a tour.";
+    }
 
     function maybeStartTourAfterDeal(state) {
       if (tourShownThisSession || !tourArmed) return;
@@ -700,7 +708,9 @@
     socket.on('hostPromoted', () => { isHost = true; updateControlButtons(); });
     socket.on('joinedRoomSuccess', (d) => { mySeat = d.seat; isHost = d.isHost; lastAnimatedSeq = -1; updateControlButtons(); });
     socket.on('privateRuleAlert', (m) => { document.getElementById('ruleAlertText').innerText = m; document.getElementById('ruleAlertModal').style.display = 'grid'; });
-    socket.on('cardSound', (t) => playCardSound(t));
+    socket.on('cardSound', (t) => {
+      if (t === 'shuffle' || t === 'win') playCardSound(t, true);
+    });
     socket.on('leaderboardData', (top) => {
       document.getElementById('leaderboardList').innerHTML = (!top || !top.length)
         ? '<p class="sheet-caption">No entries yet.</p>'
@@ -918,12 +928,15 @@
         const actorSeat = act.actorSeat;
         const seatAnchor = getSeatAnchor(actorSeat);
         if (act.type === 'discard') {
+          playCardSound('discard');
           launchFlightCard(seatAnchor, document.getElementById('discard'), act.card, 10);
           showSeatActionBadge(actorSeat, `Discarded ${act.card?.value || ''}${act.card?.suit || ''}`);
         } else if (act.type === 'draw') {
+          playCardSound('pickup');
           launchFlightCard(document.getElementById('deck-card'), seatAnchor, null, -6);
           showSeatActionBadge(actorSeat, 'Drew Deck');
         } else if (act.type === 'take' || act.type === 'steal') {
+          playCardSound('pickup');
           launchFlightCard(document.getElementById('discard'), seatAnchor, act.card, 6);
           showSeatActionBadge(actorSeat, `${act.type === 'steal' ? 'Stole' : 'Took'} ${act.card?.value || ''}${act.card?.suit || ''}`);
         }
