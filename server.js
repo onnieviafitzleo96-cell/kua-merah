@@ -58,14 +58,6 @@ function getTopLeaderboard() {
 
 loadLeaderboard();
 
-function getActivePlayerCount() {
-  return io.of('/').sockets.size;
-}
-
-function getActiveRoomCount() {
-  return Object.keys(rooms).length;
-}
-
 function clearRoomTimers(room) {
   if (!room || !room.timers) return;
   while (room.timers.length > 0) {
@@ -155,6 +147,18 @@ function calculatePayout(winningHand, isInstantWin) {
   return winningHand.reduce((sum, c) => sum + (c ? c.points : 0), 0);
 }
 
+function formatWinStory(room, playerIdx, isInstantWin) {
+  const name = room.playerNames[playerIdx] || `Seat ${playerIdx + 1}`;
+  if (isInstantWin) return `${name} opened with 4 pairs on the deal.`;
+  const move = room.lastWinningMove;
+  if (!move || move.seat !== playerIdx) return `${name} completed 4 pairs.`;
+  const cardLabel = move.card ? `${move.card.value}${move.card.suit}` : 'a card';
+  if (move.source === 'draw') return `${name} draws ${cardLabel} and completes the final pair.`;
+  if (move.source === 'take') return `${name} takes ${cardLabel} from discard and completes the final pair.`;
+  if (move.source === 'steal') return `${name} steals ${cardLabel} and completes the final pair.`;
+  return `${name} completes the final pair.`;
+}
+
 function getOrCreateRoom(roomCode, isSolo) {
   if (!rooms[roomCode]) {
     const shuffledBots = [...BOT_NAMES].sort(() => 0.5 - Math.random());
@@ -166,6 +170,8 @@ function getOrCreateRoom(roomCode, isSolo) {
       discardPile: [],
       turn: 0,
       winner: null,
+      winReason: '',
+      lastWinningMove: null,
       status: 'Ready to play.',
       actionLog: `Room ${roomCode} ready!`,
       botPool: shuffledBots,
@@ -205,6 +211,7 @@ function getCleanRoomState(room) {
     discardPile: room.discardPile,
     turn: room.turn,
     winner: room.winner,
+    winReason: room.winReason,
     status: room.status,
     actionLog: room.actionLog,
     playerNames: room.playerNames,
@@ -280,6 +287,7 @@ function calculateSettlements(room) {
   const roundLogs = room.roundHistory.map((r) => ({
     roundNumber: r.roundNumber,
     winnerName: r.winnerName,
+    winReason: r.winReason || '',
     totalWinnings: r.totalWinnings,
     perPlayerCost: r.perPlayerCost,
     payments: r.payments || []
@@ -375,6 +383,7 @@ function checkForOutOfTurnInterception(room, discarderIdx, discardedCard) {
 
   room.hands[targetWinner].push(stolenCard);
   autoSortHand(room.hands[targetWinner]);
+  room.lastWinningMove = { seat: targetWinner, source: 'steal', card: stolenCard };
   room.actionLog = `${room.playerNames[targetWinner]} stole ${stolenCard.value}${stolenCard.suit} to win.`;
   io.to(room.roomCode).emit('cardSound', 'pickup');
   broadcastRoomState(room, { type: 'steal', actorSeat: targetWinner, card: stolenCard });
@@ -424,6 +433,8 @@ function startRoundLogic(room) {
   room.hands = [[], [], [], []];
   room.discardPile = [];
   room.winner = null;
+  room.winReason = '';
+  room.lastWinningMove = null;
   room.gameEnded = false;
   room.revealStage = 0;
   room.pendingSteal = null;
@@ -494,6 +505,7 @@ function runBotTurn(room, isInitialDiscard = false) {
               botHand.push(c);
               autoSortHand(botHand);
               tookDiscard = true;
+              room.lastWinningMove = { seat: currentBot, source: 'take', card: c };
               room.actionLog = `${room.playerNames[currentBot]} took ${c.value}${c.suit} from discard.`;
               io.to(room.roomCode).emit('cardSound', 'pickup');
               broadcastRoomState(room, { type: 'take', actorSeat: currentBot, card: c });
@@ -516,9 +528,10 @@ function runBotTurn(room, isInitialDiscard = false) {
         if (drawnCard) {
           botHand.push(drawnCard);
           autoSortHand(botHand);
+          room.lastWinningMove = { seat: currentBot, source: 'draw', card: drawnCard };
           room.actionLog = `${room.playerNames[currentBot]} drew from deck.`;
           io.to(room.roomCode).emit('cardSound', 'pickup');
-          broadcastRoomState(room, { type: 'draw', actorSeat: currentBot, card: null });
+          broadcastRoomState(room, { type: 'draw', actorSeat: currentBot, card: drawnCard });
         }
       }
 
@@ -588,8 +601,10 @@ function declareWin(room, playerIdx, isInstantWin) {
   room.winner = playerIdx;
   room.gameEnded = true;
   room.lastWinnerIdx = playerIdx;
+  room.winReason = formatWinStory(room, playerIdx, isInstantWin);
 
   const winningHand = [...(room.hands[playerIdx] || [])];
+  const allHands = room.hands.map(h => [...(h || [])]);
   const totalPoints = calculatePayout(winningHand, isInstantWin);
   const scale = room.roomTier / 10.0;
   const perPlayerCost = (totalPoints * 0.10) * scale;
@@ -617,6 +632,7 @@ function declareWin(room, playerIdx, isInstantWin) {
   room.roundHistory.push({
     roundNumber: room.roundCount,
     winnerName: room.playerNames[playerIdx],
+    winReason: room.winReason,
     points: totalPoints,
     perPlayerCost,
     totalWinnings,
@@ -632,31 +648,37 @@ function declareWin(room, playerIdx, isInstantWin) {
   io.to(room.roomCode).emit('showWinnerAnnouncement', {
     winnerIdx: playerIdx,
     winnerName: room.playerNames[playerIdx],
+    winReason: room.winReason,
     winnings: totalWinnings,
-    winningHand
+    winningHand,
+    allHands,
+    playerNames: [...room.playerNames]
   });
 
   scheduleRoomTimeout(room, () => {
     io.to(room.roomCode).emit('roundResultBreakdown', {
       winnerIdx: playerIdx,
       winnerName: room.playerNames[playerIdx],
+      winReason: room.winReason,
       points: totalPoints,
       perPlayerCost,
       totalWinnings,
-      playerNames: room.playerNames,
+      playerNames: [...room.playerNames],
       netChanges,
-      balances: room.balances,
-      winningHand
+      balances: [...room.balances],
+      winningHand,
+      allHands
     });
     room.revealStage = 2;
     broadcastRoomState(room);
-  }, 2200);
+  }, 2400);
 }
 
 function endGameNoWinner(room) {
   clearRoomTimers(room);
   room.gameEnded = true;
   room.revealStage = 2;
+  room.winReason = 'Deck ran out before anyone completed 4 pairs.';
   room.actionLog = 'Deck empty.';
   room.status = 'No winner this round.';
   broadcastRoomState(room);
@@ -757,6 +779,7 @@ io.on('connection', (socket) => {
       if (stolenCard) {
         currentRoom.hands[stealData.playerIdx].push(stolenCard);
         autoSortHand(currentRoom.hands[stealData.playerIdx]);
+        currentRoom.lastWinningMove = { seat: stealData.playerIdx, source: 'steal', card: stolenCard };
         currentRoom.actionLog = `${currentRoom.playerNames[stealData.playerIdx]} stole ${stolenCard.value}${stolenCard.suit} to win.`;
         io.to(currentRoom.roomCode).emit('cardSound', 'pickup');
         broadcastRoomState(currentRoom, { type: 'steal', actorSeat: stealData.playerIdx, card: stolenCard });
@@ -782,9 +805,10 @@ io.on('connection', (socket) => {
     currentRoom.hands[pSeat].push(c);
     autoSortHand(currentRoom.hands[pSeat]);
     currentRoom.takeCooldown[pSeat] = null;
+    currentRoom.lastWinningMove = { seat: pSeat, source: 'draw', card: c };
     currentRoom.actionLog = `${playerObj.name} drew from deck.`;
     io.to(currentRoom.roomCode).emit('cardSound', 'pickup');
-    broadcastRoomState(currentRoom, { type: 'draw', actorSeat: pSeat, card: null });
+    broadcastRoomState(currentRoom, { type: 'draw', actorSeat: pSeat, card: c });
   });
 
   socket.on('playerTakeDiscard', () => {
@@ -797,6 +821,7 @@ io.on('connection', (socket) => {
     currentRoom.hands[pSeat].push(c);
     autoSortHand(currentRoom.hands[pSeat]);
     currentRoom.takeCooldown[pSeat] = c.value;
+    currentRoom.lastWinningMove = { seat: pSeat, source: 'take', card: c };
     currentRoom.actionLog = `${playerObj.name} took ${c.value}${c.suit} from discard.`;
     io.to(currentRoom.roomCode).emit('cardSound', 'pickup');
     broadcastRoomState(currentRoom, { type: 'take', actorSeat: pSeat, card: c });
