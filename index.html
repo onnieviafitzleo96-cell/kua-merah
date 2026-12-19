@@ -163,6 +163,10 @@
     .seat-name { margin: 0; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; }
     .seat-bal { font-size: 11px; font-weight: 600; color: var(--gold-hi); white-space: nowrap; flex-shrink: 0; }
     .seat-tag { opacity: 0; font-size: 9px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold-hi); flex-shrink: 0; }
+    .seat-action {
+      margin-top: 4px; font-size: 10px; font-weight: 700; color: var(--jade);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 13px;
+    }
 
     .center-tray {
       align-self: center; justify-self: center; width: min(680px, 100%);
@@ -233,14 +237,14 @@
       transition: left 0.42s cubic-bezier(0.22, 1, 0.36, 1), top 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
     }
 
-    .mini-hand { display: flex; justify-content: center; align-items: center; margin-top: 5px; min-height: 28px; max-width: 100%; overflow: hidden; padding: 0 4px; }
-    .mini-hand .card { width: 17px; height: 25px; border-radius: 4px; margin-left: -9px; }
+    .mini-hand { display: flex; justify-content: center; align-items: center; margin-top: 4px; min-height: 24px; max-width: 100%; overflow: hidden; padding: 0 4px; }
+    .mini-hand .card { width: 17px; height: 24px; border-radius: 4px; margin-left: -9px; }
     .mini-hand .card:first-child { margin-left: 0; }
 
-    .discard-stack { position: relative; width: 50px; height: 68px; flex-shrink: 0; }
-    .center-tray.popped .discard-stack { width: 82px; height: 114px; }
-    .discard-stack .card { position: absolute; top: 0; left: 0; }
-    .discard-empty { width: 100%; height: 100%; display: grid; place-items: center; font-size: 11px; color: var(--muted); }
+    .discard-stack { position: relative; width: 52px; height: 72px; flex-shrink: 0; display: grid; place-items: center; }
+    .center-tray.popped .discard-stack { width: 84px; height: 118px; }
+    .discard-stack .card { position: relative; }
+    .discard-empty { font-size: 11px; color: var(--muted); }
 
     .player-dock { padding: 8px 12px; border-radius: 17px; z-index: 10; }
     .hand-row { display: flex; justify-content: center; align-items: flex-end; min-height: clamp(74px, 16vh, 110px); padding-top: 14px; }
@@ -252,32 +256,19 @@
     @media (max-width: 900px) and (orientation: portrait) {
       .hud { flex-wrap: wrap; padding: 6px 8px; }
       .hud-status { order: 3; width: 100%; flex: none; margin-top: 2px; }
-      .table-stage {
-        grid-template-rows: auto auto 1fr;
-        gap: 8px; padding: 8px; border-radius: 20px;
-      }
+      .table-stage { grid-template-rows: auto auto 1fr; gap: 8px; padding: 8px; border-radius: 20px; }
       .opponents { gap: 5px; }
       .seat { padding: 5px 6px; border-radius: 12px; }
       .seat-tag { display: none; }
-      .mini-hand { min-height: 20px; margin-top: 3px; }
+      .mini-hand { min-height: 18px; margin-top: 2px; }
       .mini-hand .card { width: 13px; height: 19px; margin-left: -7px; }
-      .center-tray { padding: 8px 10px; }
+      .center-tray { padding: 9px 10px; }
       .tray-slots { gap: 7px; }
-      .pile-box { padding: 7px 8px; min-height: 70px; gap: 6px; }
-      .discard-stack { width: 42px; height: 58px; }
+      .pile-box { padding: 8px; min-height: 76px; gap: 6px; }
+      .discard-stack { width: 44px; height: 62px; }
       .player-dock { display: flex; flex-direction: column; justify-content: flex-end; padding: 6px 8px; }
-      .hand-row {
-        flex-wrap: wrap;
-        align-content: center;
-        gap: 6px 0;
-        min-height: 0;
-        padding-top: 6px;
-      }
-      .hand-row .card {
-        width: 54px; height: 78px;
-        margin-left: -12px;
-        transform: none !important;
-      }
+      .hand-row { flex-wrap: wrap; align-content: center; gap: 6px 0; min-height: 0; padding-top: 6px; }
+      .hand-row .card { width: 54px; height: 78px; margin-left: -12px; transform: none !important; }
       .hand-row .card:first-child { margin-left: 0; }
       .hand-row .card.picked { transform: translateY(-10px) !important; }
     }
@@ -473,9 +464,9 @@
 
   <main class="table-stage">
     <section class="opponents">
-      <div class="seat" id="player-box-3"><div class="seat-head"><h3 class="seat-name" id="name-3">Seat 4</h3><span class="seat-tag">Turn</span><span class="seat-bal" id="bal-3">$100</span></div><div class="mini-hand" id="hand-3"></div></div>
-      <div class="seat" id="player-box-2"><div class="seat-head"><h3 class="seat-name" id="name-2">Seat 3</h3><span class="seat-tag">Turn</span><span class="seat-bal" id="bal-2">$100</span></div><div class="mini-hand" id="hand-2"></div></div>
-      <div class="seat" id="player-box-1"><div class="seat-head"><h3 class="seat-name" id="name-1">Seat 2</h3><span class="seat-tag">Turn</span><span class="seat-bal" id="bal-1">$100</span></div><div class="mini-hand" id="hand-1"></div></div>
+      <div class="seat" id="player-box-3"><div class="seat-head"><h3 class="seat-name" id="name-3">Seat 4</h3><span class="seat-tag">Turn</span><span class="seat-bal" id="bal-3">$100</span></div><div class="seat-action" id="action-3"></div><div class="mini-hand" id="hand-3"></div></div>
+      <div class="seat" id="player-box-2"><div class="seat-head"><h3 class="seat-name" id="name-2">Seat 3</h3><span class="seat-tag">Turn</span><span class="seat-bal" id="bal-2">$100</span></div><div class="seat-action" id="action-2"></div><div class="mini-hand" id="hand-2"></div></div>
+      <div class="seat" id="player-box-1"><div class="seat-head"><h3 class="seat-name" id="name-1">Seat 2</h3><span class="seat-tag">Turn</span><span class="seat-bal" id="bal-1">$100</span></div><div class="seat-action" id="action-1"></div><div class="mini-hand" id="hand-1"></div></div>
     </section>
 
     <section class="center-tray" id="middleDock" onclick="toggleDeckFocus()">
@@ -523,7 +514,7 @@
       <div class="seat-head">
         <h3 class="seat-name" id="name-0" style="font-size:13px;">You</h3>
         <span class="seat-tag">Your Turn</span>
-        <span style="font-size:10px; color:var(--muted);">Drag up or tap twice to discard</span>
+        <span class="seat-action" id="action-0" style="flex:0 1 auto;"></span>
         <span class="seat-bal" id="bal-0" style="font-size:13px;">$100.00</span>
       </div>
       <div class="hand-row" id="hand-0"></div>
@@ -544,15 +535,16 @@
 
   <script>
     const socket = io({ transports: ['websocket'], reconnection: true, reconnectionAttempts: 10 });
-    let currentGameState = null, previousState = null, selectedTier = 10, isSoloMode = true, mySeat = 0, roomAction = 'create';
+    let currentGameState = null, selectedTier = 10, isSoloMode = true, mySeat = 0, roomAction = 'create';
     let myPersistentBalance = 100.00, isHost = false, isActionPending = false, selectedCardIndex = -1, isSessionStopped = false;
     let unreadCount = 0, isChatOpen = false, lastHandCards = [], newlyDrawnCardId = null, newlyDrawnTimer = null;
     let dragState = { active: false, index: -1, ghost: null, startX: 0, startY: 0, moved: false };
-    let soundEnabled = true, audioCtx = null, lastSoundAt = 0;
+    let soundEnabled = true, audioCtx = null, lastSoundAt = 0, lastAnimatedSeq = -1;
+    const seatBadgeTimers = {};
 
     const stateQueue = [];
     let queueTimer = null;
-    const BOT_PACE_MS = 1800;
+    const BOT_PACE_MS = 1200;
     let tourArmed = new URLSearchParams(location.search).get('previewTour') === '1';
     let tourShownThisSession = false;
 
@@ -563,6 +555,12 @@
       { sel: '#ledgerBtn', title: 'Ledger', body: 'Check round history and net balances anytime.' }
     ];
     let tourIdx = -1;
+
+    function flushQueue() {
+      stateQueue.length = 0;
+      clearTimeout(queueTimer);
+      queueTimer = null;
+    }
 
     function unlockAudio() {
       try {
@@ -602,7 +600,7 @@
           osc.frequency.setValueAtTime(784, now + 0.16);
         } else {
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(type === 'take' ? 490 : 390, now);
+          osc.frequency.setValueAtTime(type === 'pickup' || type === 'take' ? 490 : 390, now);
           osc.frequency.exponentialRampToValueAtTime(240, now + 0.07);
         }
         gain.gain.setValueAtTime(0.09, now);
@@ -614,7 +612,6 @@
 
     function getSeatAnchor(seat) {
       const dom = mapSeatToDomIndex(seat);
-      if (dom === 0) return document.getElementById('hand-0') || document.getElementById('player-box-0');
       return document.getElementById(`hand-${dom}`) || document.getElementById(`player-box-${dom}`);
     }
 
@@ -643,6 +640,15 @@
         el.style.opacity = '0.92';
       });
       setTimeout(() => el.remove(), 450);
+    }
+
+    function showSeatActionBadge(seat, text) {
+      const dom = mapSeatToDomIndex(seat);
+      const el = document.getElementById(`action-${dom}`);
+      if (!el) return;
+      el.innerText = text;
+      clearTimeout(seatBadgeTimers[dom]);
+      seatBadgeTimers[dom] = setTimeout(() => { el.innerText = ''; }, 1500);
     }
 
     function setDeckFocused(focused) {
@@ -692,14 +698,9 @@
     window.addEventListener('resize', () => { if (document.getElementById('tourLayer').style.display === 'block') placeTourStep(); });
 
     socket.on('hostPromoted', () => { isHost = true; updateControlButtons(); });
-    socket.on('joinedRoomSuccess', (d) => { mySeat = d.seat; isHost = d.isHost; updateControlButtons(); });
+    socket.on('joinedRoomSuccess', (d) => { mySeat = d.seat; isHost = d.isHost; lastAnimatedSeq = -1; updateControlButtons(); });
     socket.on('privateRuleAlert', (m) => { document.getElementById('ruleAlertText').innerText = m; document.getElementById('ruleAlertModal').style.display = 'grid'; });
     socket.on('cardSound', (t) => playCardSound(t));
-    socket.on('animateCard', (d) => {
-      const src = d.source === 'deck' ? document.getElementById('deck-card') : document.getElementById('discard');
-      const dst = d.target === 'discard' ? document.getElementById('discard') : getSeatAnchor(d.targetPlayer);
-      launchFlightCard(src, dst, d.card && !d.isPrivate ? d.card : null, d.target === 'discard' ? 10 : -8);
-    });
     socket.on('leaderboardData', (top) => {
       document.getElementById('leaderboardList').innerHTML = (!top || !top.length)
         ? '<p class="sheet-caption">No entries yet.</p>'
@@ -745,7 +746,7 @@
       document.getElementById('breakdownModal').style.display = 'grid';
     });
     socket.on('ledgerHistoryData', renderLedgerUI);
-    socket.on('gameSessionStopped', (d) => { isSessionStopped = true; setDeckFocused(false); updateControlButtons(); renderLedgerUI(d); });
+    socket.on('gameSessionStopped', (d) => { isSessionStopped = true; setDeckFocused(false); flushQueue(); updateControlButtons(); renderLedgerUI(d); });
 
     setTimeout(() => { const s = document.getElementById('splashScreen'); s.style.opacity = '0'; setTimeout(() => s.remove(), 400); }, 800);
 
@@ -764,23 +765,23 @@
     function closeRuleAlert() { document.getElementById('ruleAlertModal').style.display = 'none'; }
     function respondSteal(a) { document.getElementById('stealModal').style.display = 'none'; socket.emit('respondSteal', a); }
     function requestLedger() { socket.emit('getLedgerHistory'); }
-    function startGame() { unlockAudio(); playCardSound('flip', true); socket.emit('startGame'); }
+    function startGame() { unlockAudio(); flushQueue(); socket.emit('startGame'); }
     function claimWin() { socket.emit('claimWin'); }
+
     function drawCard() {
       if (isActionPending) return;
-      unlockAudio(); isActionPending = true; selectedCardIndex = -1; setDeckFocused(false);
-      launchFlightCard(document.getElementById('deck-card'), getSeatAnchor(mySeat), null, -6);
-      playCardSound('flip');
-      socket.emit('playerDraw'); setTimeout(() => isActionPending = false, 350);
+      unlockAudio(); flushQueue(); isActionPending = true; selectedCardIndex = -1; setDeckFocused(false);
+      socket.emit('playerDraw');
+      setTimeout(() => { isActionPending = false; }, 350);
     }
+
     function takeDiscard() {
       if (isActionPending) return;
-      unlockAudio(); isActionPending = true; selectedCardIndex = -1; setDeckFocused(false);
-      const top = currentGameState?.discardPile?.[currentGameState.discardPile.length - 1] || null;
-      launchFlightCard(document.getElementById('discard'), getSeatAnchor(mySeat), top, 6);
-      playCardSound('take');
-      socket.emit('playerTakeDiscard'); setTimeout(() => isActionPending = false, 350);
+      unlockAudio(); flushQueue(); isActionPending = true; selectedCardIndex = -1; setDeckFocused(false);
+      socket.emit('playerTakeDiscard');
+      setTimeout(() => { isActionPending = false; }, 350);
     }
+
     function toggleReactionPanel() { const p = document.getElementById('reactionPanel'); p.style.display = p.style.display === 'flex' ? 'none' : 'flex'; }
     function sendReaction(m) { toggleReactionPanel(); socket.emit('sendReaction', m); }
     function toggleChatDrawer() { const d = document.getElementById('chatDrawer'); isChatOpen = d.style.display !== 'flex'; d.style.display = isChatOpen ? 'flex' : 'none'; if (isChatOpen) { unreadCount = 0; document.getElementById('unreadBadge').style.display = 'none'; } }
@@ -805,8 +806,7 @@
     }
 
     function quitGame() {
-      socket.emit('leaveRoom'); finishTour(); setDeckFocused(false);
-      stateQueue.length = 0; clearTimeout(queueTimer); queueTimer = null;
+      socket.emit('leaveRoom'); finishTour(); setDeckFocused(false); flushQueue();
       document.body.classList.add('pre-login'); document.getElementById('startModal').style.display = 'grid';
     }
 
@@ -839,17 +839,12 @@
       document.getElementById('inspectModal').style.display = 'grid';
     }
 
-    function renderPokerCardHtml(card, isInteractive = false, index = 0, total = 8, isOpponent = false, isDiscard = false) {
+    function renderPokerCardHtml(card, isInteractive = false, index = 0, total = 8, isOpponent = false) {
       if (!card) return '';
       let cls = card.isRed ? 'card red' : 'card';
       if (card.id === newlyDrawnCardId) cls += ' drawn-flash';
       let style = '';
-      if (isDiscard) {
-        const dx = Math.max(-4, Math.min(4, (card.offsetX || 0) * 0.18));
-        const dy = Math.max(-3, Math.min(3, (card.offsetY || 0) * 0.15));
-        const rot = Math.max(-6, Math.min(6, (card.rotation || 0) * 0.25));
-        style = `transform:translate(${dx}px,${dy}px) rotate(${rot}deg); z-index:${index+1};`;
-      } else if (!isOpponent && total > 1) {
+      if (!isOpponent && total > 1) {
         const diff = index - (total - 1) / 2, angle = diff * 2.2, lift = Math.abs(diff) * Math.abs(diff) * 0.6;
         style = selectedCardIndex === index ? `transform:translateY(-14px) rotate(${angle.toFixed(1)}deg); z-index:120;` : `transform:translateY(${lift.toFixed(1)}px) rotate(${angle.toFixed(1)}deg); z-index:${index+10};`;
         if (selectedCardIndex === index) cls += ' picked';
@@ -888,17 +883,15 @@
       const zone = document.getElementById('discard-area').getBoundingClientRect();
       const dropped = e.clientX >= zone.left - 18 && e.clientX <= zone.right + 18 && e.clientY >= zone.top - 22 && e.clientY <= zone.bottom + 22;
       const idx = dragState.index, moved = dragState.moved;
-      const card = currentGameState?.hands?.[mySeat]?.[idx] || null;
       dragState.ghost?.remove();
       dragState = { active: false, index: -1, ghost: null, startX: 0, startY: 0, moved: false };
       document.getElementById('middleDock').classList.remove('drop-target');
       document.getElementById('discard-area').classList.remove('drag-hover');
       setDeckFocused(false);
       if ((dropped || (!moved && selectedCardIndex === idx)) && !isActionPending) {
-        isActionPending = true; selectedCardIndex = -1;
-        launchFlightCard(getSeatAnchor(mySeat), document.getElementById('discard'), card, 10);
-        playCardSound('discard');
-        socket.emit('discardCard', idx); setTimeout(() => isActionPending = false, 350);
+        flushQueue(); isActionPending = true; selectedCardIndex = -1;
+        socket.emit('discardCard', idx);
+        setTimeout(() => { isActionPending = false; }, 350);
       } else if (!moved) {
         selectedCardIndex = idx; renderPlayerHand();
       } else { renderPlayerHand(); }
@@ -909,56 +902,37 @@
       const hand = currentGameState.hands[mySeat];
       const canDiscard = currentGameState.turn === mySeat && !currentGameState.gameEnded && !currentGameState.isDealing && hand.length === 8;
       const div = document.getElementById('hand-0');
-      div.innerHTML = hand.map((c, i) => renderPokerCardHtml(c, canDiscard, i, hand.length, false, false)).join('');
+      div.innerHTML = hand.map((c, i) => renderPokerCardHtml(c, canDiscard, i, hand.length, false)).join('');
       if (dragState.active && dragState.index >= 0) div.querySelector(`[data-card-index="${dragState.index}"]`)?.classList.add('ghost-hidden');
     }
 
-    function describeBotDelta(prev, next) {
-      if (!prev || prev.gameEnded || next.gameEnded) return null;
-      const prevTurn = prev.turn;
-      if (prevTurn === mySeat) return null;
-      const botName = next.playerNames?.[prevTurn] || `Seat ${prevTurn + 1}`;
-      const topCard = next.discardPile?.[next.discardPile.length - 1];
-      const cardLabel = topCard ? `${topCard.value}${topCard.suit}` : 'a card';
-      if (next.discardPile.length > prev.discardPile.length) {
-        return { seat: prevTurn, kind: 'discard', card: topCard, text: `${botName} discarded ${cardLabel}` };
-      }
-      if (next.deck.length < prev.deck.length) {
-        return { seat: prevTurn, kind: 'draw', card: null, text: `${botName} drew from deck` };
-      }
-      return null;
-    }
-
     function applyStateImmediate(state) {
-      const delta = describeBotDelta(previousState, state);
-      if (delta) {
-        const seatAnchor = getSeatAnchor(delta.seat);
-        if (delta.kind === 'discard') {
-          launchFlightCard(seatAnchor, document.getElementById('discard'), delta.card, 10);
-          playCardSound('discard');
-        } else if (delta.kind === 'draw') {
-          launchFlightCard(document.getElementById('deck-card'), seatAnchor, null, -6);
-          playCardSound('flip');
-        }
-      }
-
-      previousState = state;
       currentGameState = state;
       isActionPending = false;
       isHost = socket.id === state.hostId;
       updateControlButtons();
 
+      const act = state.lastAction;
+      if (act && typeof act.seq === 'number' && act.seq !== lastAnimatedSeq) {
+        lastAnimatedSeq = act.seq;
+        const actorSeat = act.actorSeat;
+        const seatAnchor = getSeatAnchor(actorSeat);
+        if (act.type === 'discard') {
+          launchFlightCard(seatAnchor, document.getElementById('discard'), act.card, 10);
+          showSeatActionBadge(actorSeat, `Discarded ${act.card?.value || ''}${act.card?.suit || ''}`);
+        } else if (act.type === 'draw') {
+          launchFlightCard(document.getElementById('deck-card'), seatAnchor, null, -6);
+          showSeatActionBadge(actorSeat, 'Drew Deck');
+        } else if (act.type === 'take' || act.type === 'steal') {
+          launchFlightCard(document.getElementById('discard'), seatAnchor, act.card, 6);
+          showSeatActionBadge(actorSeat, `${act.type === 'steal' ? 'Stole' : 'Took'} ${act.card?.value || ''}${act.card?.suit || ''}`);
+        }
+      }
+
       document.getElementById('status').innerText = state.status;
       document.getElementById('deck-count').innerText = state.deck.length;
       document.getElementById('watermarkLabel').innerText = state.isSolo ? 'SOLO' : `ROOM ${state.roomCode}`;
-
-      document.querySelectorAll('.seat').forEach(el => el.classList.remove('bot-acting'));
-      if (delta) {
-        document.getElementById('botTicker').innerText = delta.text;
-        document.getElementById(`player-box-${mapSeatToDomIndex(delta.seat)}`)?.classList.add('bot-acting');
-      } else {
-        document.getElementById('botTicker').innerText = state.actionLog || 'Tap tray to pop';
-      }
+      document.getElementById('botTicker').innerText = state.actionLog || 'Tap tray to pop';
 
       const active = !state.gameEnded && !state.sessionStopped;
       document.getElementById('middleDock')?.classList.toggle('turn-focus', active);
@@ -971,6 +945,11 @@
       }
       lastHandCards = [...myHand];
 
+      document.querySelectorAll('.seat').forEach(el => el.classList.remove('bot-acting'));
+      if (act && act.actorSeat !== mySeat && (act.type === 'draw' || act.type === 'take' || act.type === 'discard')) {
+        document.getElementById(`player-box-${mapSeatToDomIndex(act.actorSeat)}`)?.classList.add('bot-acting');
+      }
+
       for (let s = 0; s < 4; s++) {
         const dom = mapSeatToDomIndex(s);
         document.getElementById(`name-${dom}`).innerText = state.playerNames[s];
@@ -979,7 +958,7 @@
         document.getElementById(`player-box-${dom}`)?.classList.toggle('active-turn', state.turn === s && active);
         if (s !== mySeat) {
           const reveal = state.revealStage === 2 || (state.revealStage === 1 && state.winner === s);
-          document.getElementById(`hand-${dom}`).innerHTML = (state.hands[s] || []).map((c, i) => reveal ? renderPokerCardHtml(c, false, i, state.hands[s].length, true, false) : `<div class="card back"></div>`).join('');
+          document.getElementById(`hand-${dom}`).innerHTML = (state.hands[s] || []).map(c => reveal ? renderPokerCardHtml(c, false, 0, 1, true) : `<div class="card back"></div>`).join('');
         }
       }
 
@@ -1001,26 +980,25 @@
       renderPlayerHand();
 
       const disc = document.getElementById('discard');
-      const topTwo = state.discardPile.slice(-2);
-      disc.innerHTML = topTwo.length
-        ? topTwo.map((c, i, arr) => renderPokerCardHtml(c, false, i, arr.length, true, true)).join('')
-        : '<span class="discard-empty">Empty</span>';
+      const topCard = state.discardPile?.[state.discardPile.length - 1];
+      disc.innerHTML = topCard ? renderPokerCardHtml(topCard, false, 0, 1, true) : '<span class="discard-empty">Empty</span>';
 
       maybeStartTourAfterDeal(state);
     }
 
     function pumpQueue() {
       if (queueTimer || !stateQueue.length) return;
+      if (stateQueue.length > 3) stateQueue.splice(0, stateQueue.length - 2);
       const next = stateQueue.shift();
       const isBotSnapshot = next.turn !== mySeat && !next.gameEnded && !next.isDealing;
       applyStateImmediate(next);
-      const delay = isBotSnapshot ? BOT_PACE_MS : 180;
+      const delay = isBotSnapshot ? BOT_PACE_MS : 140;
       queueTimer = setTimeout(() => { queueTimer = null; pumpQueue(); }, delay);
     }
 
     socket.on('stateUpdate', (state) => {
       if (state.isDealing || state.gameEnded) {
-        stateQueue.length = 0; clearTimeout(queueTimer); queueTimer = null;
+        flushQueue();
         applyStateImmediate(state);
         return;
       }
