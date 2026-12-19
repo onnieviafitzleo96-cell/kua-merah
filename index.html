@@ -357,7 +357,7 @@
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
         <button class="btn-ghost" onclick="openLeaderboardModal()">Leaderboard</button>
-        <button class="btn-ghost" onclick="openRulesModal()">Rules & Preview Tour</button>
+        <button class="btn-ghost" onclick="openRulesModal()">Rules & Tour</button>
       </div>
       <p class="tour-hint" id="startTourHint">Enter the game and I'll take you for a tour.</p>
     </div>
@@ -407,14 +407,17 @@
   </div>
   <div class="scrim" id="rulesModal" style="display:none;">
     <div class="sheet">
-      <h2 class="sheet-title">How to Play</h2>
-      <p class="sheet-caption" style="text-align:left; line-height:1.6;">
-        Match 4 pairs (8 cards). Tap the middle tray only when you want it to pop BIG. Drag a card to Discard—or tap twice.
+      <h2 class="sheet-title">Rules & Tour</h2>
+      <p class="sheet-caption" style="text-align:left; line-height:1.6; color:var(--ivory);">
+        <strong>Goal:</strong> Form 4 pairs (8 cards) to win.<br>
+        <strong>Your turn:</strong> With 7 cards, tap <strong>Draw Card</strong> or <strong>Take Top</strong>. With 8 cards, drag a card to Discard (or tap once to lift, tap again to discard).<br>
+        <strong>Cooldown:</strong> You cannot discard the same rank you just took from Discard on that turn.<br>
+        <strong>Steal:</strong> If someone discards a card that completes your 4 pairs, accept the prompt to win out of turn.
       </p>
-      <p class="tour-hint" style="margin:0 0 10px 0;">Enter the game and I'll take you for a tour.</p>
+      <p class="tour-hint" style="margin:0 0 12px 0;">Want a guided walkthrough? Enter the game and I'll take you for a tour.</p>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button class="btn-ghost" onclick="closeRulesModal(); armPreviewTour();">Preview First Tour</button>
-        <button class="btn-primary" onclick="closeRulesModal()">Close</button>
+        <button class="btn-primary" onclick="closeRulesModal(); armPreviewTour();">Yes, Tour Me</button>
+        <button class="btn-ghost" onclick="cancelTourAndCloseRules()">No, Just Rules</button>
       </div>
     </div>
   </div>
@@ -542,7 +545,7 @@
     let myPersistentBalance = 100.00, isHost = false, isActionPending = false, selectedCardIndex = -1, isSessionStopped = false;
     let unreadCount = 0, isChatOpen = false, lastHandCards = [], newlyDrawnCardId = null, newlyDrawnTimer = null;
     let dragState = { active: false, index: -1, ghost: null, startX: 0, startY: 0, moved: false };
-    let soundEnabled = true, audioCtx = null, lastSoundAt = 0, lastAnimatedSeq = -1;
+    let soundEnabled = true, audioCtx = null, lastSoundAt = 0, lastAnimatedSeq = -1, lastDealDeckCount = null;
     const seatBadgeTimers = {};
 
     const stateQueue = [];
@@ -584,7 +587,7 @@
     function playCardSound(type = 'flip', force = false) {
       if (!soundEnabled) return;
       const nowMs = Date.now();
-      if (!force && nowMs - lastSoundAt < 90) return;
+      if (!force && nowMs - lastSoundAt < 75) return;
       lastSoundAt = nowMs;
       try {
         unlockAudio();
@@ -592,10 +595,18 @@
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        if (type === 'discard') {
+        if (type === 'deal') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(560, now);
+          osc.frequency.exponentialRampToValueAtTime(380, now + 0.045);
+        } else if (type === 'discard') {
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(340, now);
           osc.frequency.exponentialRampToValueAtTime(150, now + 0.09);
+        } else if (type === 'shuffle') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(520, now + 0.14);
         } else if (type === 'win') {
           osc.type = 'sine';
           osc.frequency.setValueAtTime(523, now);
@@ -606,10 +617,10 @@
           osc.frequency.setValueAtTime(type === 'pickup' || type === 'take' ? 490 : 390, now);
           osc.frequency.exponentialRampToValueAtTime(240, now + 0.07);
         }
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + (type === 'win' ? 0.28 : 0.09));
+        gain.gain.setValueAtTime(type === 'deal' ? 0.055 : 0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + (type === 'win' ? 0.28 : type === 'deal' ? 0.05 : 0.14));
         osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + (type === 'win' ? 0.3 : 0.1));
+        osc.start(now); osc.stop(now + (type === 'win' ? 0.3 : 0.15));
       } catch (e) {}
     }
 
@@ -659,11 +670,19 @@
       document.body.classList.toggle('deck-focused', focused);
     }
     function toggleDeckFocus() { setDeckFocused(!document.getElementById('middleDock').classList.contains('popped')); }
+
     function armPreviewTour() {
       tourArmed = true;
       tourShownThisSession = false;
       const hint = document.getElementById('startTourHint');
       if (hint) hint.innerText = "Tour armed — enter the game and I'll take you for a tour.";
+    }
+
+    function cancelTourAndCloseRules() {
+      tourArmed = false;
+      tourShownThisSession = true;
+      finishTour();
+      closeRulesModal();
     }
 
     function maybeStartTourAfterDeal(state) {
@@ -692,21 +711,38 @@
       document.getElementById('tourBody').innerText = step.body;
       document.getElementById('tourNextBtn').innerText = tourIdx === TOUR_STEPS.length - 1 ? 'Done' : 'Next';
     }
-    function nextTourStep() { tourIdx++; placeTourStep(); }
-    function finishTour() { document.getElementById('tourLayer').style.display = 'none'; }
+    function nextTourStep() {
+      tourIdx++;
+      if (tourIdx >= TOUR_STEPS.length) return finishTour();
+      placeTourStep();
+    }
+    function finishTour() {
+      tourArmed = false;
+      tourIdx = -1;
+      document.getElementById('tourLayer').style.display = 'none';
+    }
 
     async function requestLandscapeFullscreen() {
       unlockAudio();
+      const bannerText = document.querySelector('#rotateBanner span');
       try {
-        if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
-        if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock('landscape');
+          document.body.classList.add('hide-rotate-banner');
+          return;
+        }
       } catch (e) {}
-      document.body.classList.add('hide-rotate-banner');
+      if (bannerText) {
+        bannerText.innerText = 'Your browser blocks auto-rotate — turn your phone sideways to switch.';
+      }
     }
     window.addEventListener('resize', () => { if (document.getElementById('tourLayer').style.display === 'block') placeTourStep(); });
 
     socket.on('hostPromoted', () => { isHost = true; updateControlButtons(); });
-    socket.on('joinedRoomSuccess', (d) => { mySeat = d.seat; isHost = d.isHost; lastAnimatedSeq = -1; updateControlButtons(); });
+    socket.on('joinedRoomSuccess', (d) => { mySeat = d.seat; isHost = d.isHost; lastAnimatedSeq = -1; lastDealDeckCount = null; updateControlButtons(); });
     socket.on('privateRuleAlert', (m) => { document.getElementById('ruleAlertText').innerText = m; document.getElementById('ruleAlertModal').style.display = 'grid'; });
     socket.on('cardSound', (t) => {
       if (t === 'shuffle' || t === 'win') playCardSound(t, true);
@@ -941,6 +977,11 @@
           showSeatActionBadge(actorSeat, `${act.type === 'steal' ? 'Stole' : 'Took'} ${act.card?.value || ''}${act.card?.suit || ''}`);
         }
       }
+
+      if (state.isDealing && typeof lastDealDeckCount === 'number' && state.deck.length < lastDealDeckCount) {
+        playCardSound('deal');
+      }
+      lastDealDeckCount = state.isDealing ? state.deck.length : null;
 
       document.getElementById('status').innerText = state.status;
       document.getElementById('deck-count').innerText = state.deck.length;
