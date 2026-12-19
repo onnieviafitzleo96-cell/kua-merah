@@ -9,7 +9,7 @@
     :root {
       --bg-ink: #070d0c;
       --bg-velvet: #0d221d;
-      --panel: rgba(15, 37, 32, 0.78);
+      --panel: rgba(15, 37, 32, 0.82);
       --panel-strong: rgba(21, 51, 44, 0.96);
       --line: rgba(235, 222, 191, 0.18);
       --ivory: #f8f4ea;
@@ -56,34 +56,26 @@
 
     /* Backdrop blur ONLY when user taps the deck or drags a card */
     .focus-scrim {
-      position: fixed;
-      inset: 0;
-      z-index: 25;
-      background: rgba(4, 10, 9, 0.62);
-      backdrop-filter: blur(9px);
-      -webkit-backdrop-filter: blur(9px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease;
+      position: fixed; inset: 0; z-index: 25;
+      background: rgba(4, 10, 9, 0.65); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
     }
-    body.deck-focused .focus-scrim {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    body.deck-focused .focus-scrim { opacity: 1; pointer-events: auto; }
     body.deck-focused .hud,
     body.deck-focused .opponents,
-    body.deck-focused .player-dock {
-      filter: blur(3px) brightness(0.72);
-      transition: filter 0.22s ease;
-    }
+    body.deck-focused .player-dock { filter: blur(3px) brightness(0.72); transition: filter 0.22s ease; }
 
-    .rotate-bar {
-      display: none; position: fixed; inset: 0; z-index: 1700;
-      background: rgba(7, 13, 12, 0.95); backdrop-filter: blur(12px);
-      flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center;
+    /* Optional Landscape banner (non-blocking once dismissed) */
+    .rotate-banner {
+      display: none;
+      width: 100%; max-width: 1140px;
+      align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 10px; border-radius: 12px;
+      background: rgba(223, 184, 99, 0.14); border: 1px solid rgba(245, 220, 156, 0.35);
+      font-size: 11px; color: var(--gold-hi); flex-shrink: 0;
     }
     @media (max-width: 900px) and (orientation: portrait) {
-      .rotate-bar.open { display: flex; }
+      body:not(.pre-login):not(.hide-rotate-banner) .rotate-banner { display: flex; }
     }
 
     .splash {
@@ -125,7 +117,7 @@
 
     button {
       font-family: inherit; cursor: pointer; border: 1px solid var(--line); border-radius: 12px;
-      padding: 8px 12px; font-size: 12px; font-weight: 700; background: var(--panel-strong); color: var(--ivory);
+      padding: 7px 11px; font-size: 12px; font-weight: 700; background: var(--panel-strong); color: var(--ivory);
       transition: transform 0.12s ease, border-color 0.16s ease, background-color 0.16s ease, opacity 0.16s ease;
     }
     button:active:not(:disabled) { transform: scale(0.96); }
@@ -138,16 +130,16 @@
     .btn-warn { background: rgba(223, 184, 99, 0.22); border-color: rgba(223, 184, 99, 0.6); color: var(--gold-hi); }
 
     .hud {
-      width: 100%; max-width: 1140px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 6px 12px; border-radius: 15px; background: var(--panel); border: 1px solid var(--line);
+      width: 100%; max-width: 1140px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 6px 10px; border-radius: 15px; background: var(--panel); border: 1px solid var(--line);
       backdrop-filter: blur(12px); flex-shrink: 0; z-index: 10;
     }
-    .hud-brand { font-size: 13px; font-weight: 700; letter-spacing: 0.15em; color: var(--gold-hi); white-space: nowrap; }
+    .hud-brand { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: var(--gold-hi); white-space: nowrap; }
     .hud-status {
-      font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      padding: 3px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255,255,255,0.08);
+      font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255,255,255,0.08);
     }
-    .hud-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .hud-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
 
     .table-stage {
       width: 100%; max-width: 1140px; flex: 1; min-height: 0; border-radius: 24px;
@@ -182,10 +174,7 @@
     .center-tray.turn-focus { border-color: rgba(245, 220, 156, 0.5); }
     .center-tray.popped,
     .center-tray.drop-target {
-      position: fixed;
-      left: 50%;
-      top: 50%;
-      width: min(780px, calc(100vw - 24px));
+      position: fixed; left: 50%; top: 50%; width: min(780px, calc(100vw - 24px));
       padding: clamp(16px, 2.6vh, 24px) clamp(16px, 2.8vw, 26px);
       transform: translate(-50%, -50%) scale(1.03);
       border-color: var(--gold-hi);
@@ -212,17 +201,12 @@
     .pile-copy { text-align: left; display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
     .pile-title { font-size: 12px; font-weight: 800; }
 
-    .action-pill {
-      width: 100%; min-height: 42px; padding: 8px 12px;
-      font-size: 12px; font-weight: 800; border-radius: 12px;
-    }
+    .action-pill { width: 100%; min-height: 42px; padding: 8px 12px; font-size: 12px; font-weight: 800; border-radius: 12px; }
     .center-tray.popped .action-pill { min-height: 54px; font-size: 15px; }
-    .tray-foot {
-      display: none; margin-top: 10px; justify-content: space-between; align-items: center;
-      gap: 8px; font-size: 11px; color: var(--muted);
-    }
+    .tray-foot { display: none; margin-top: 10px; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
     .center-tray.popped .tray-foot { display: flex; }
 
+    /* Cards */
     .card {
       width: clamp(40px, 5.5vw, 52px); height: clamp(56px, 8.2vh, 76px); border-radius: 10px;
       background: #faf7f0; color: #161918; border: 1px solid rgba(0,0,0,0.16);
@@ -244,7 +228,10 @@
     .card.ghost-hidden { opacity: 0.2; }
 
     .drag-float { position: fixed; z-index: 5000; pointer-events: none; transform: translate(-50%, -50%) scale(1.1); box-shadow: 0 20px 36px rgba(0,0,0,0.55); }
-    .fly-card { position: fixed !important; z-index: 4500 !important; pointer-events: none; transition: all 0.44s cubic-bezier(0.22, 1, 0.36, 1); }
+    .fly-card {
+      position: fixed !important; z-index: 4800 !important; pointer-events: none;
+      transition: left 0.44s cubic-bezier(0.22, 1, 0.36, 1), top 0.44s cubic-bezier(0.22, 1, 0.36, 1), transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
     .mini-hand { display: flex; justify-content: center; margin-top: 5px; min-height: 28px; }
     .mini-hand .card { width: 19px; height: 28px; border-radius: 4px; margin-right: -10px; }
@@ -262,6 +249,39 @@
     .hand-row .card .corner { font-size: clamp(11px, 1.7vw, 14px); }
     .hand-row .card .pip { font-size: clamp(20px, 3.3vw, 30px); }
 
+    /* Dedicated Portrait Polish (no squish) */
+    @media (max-width: 900px) and (orientation: portrait) {
+      .hud { flex-wrap: wrap; padding: 6px 8px; }
+      .hud-status { order: 3; max-width: 100%; width: 100%; text-align: center; }
+      .table-stage {
+        grid-template-rows: auto auto 1fr;
+        gap: 8px; padding: 8px; border-radius: 20px;
+      }
+      .opponents { gap: 5px; }
+      .seat { padding: 5px 6px; border-radius: 12px; }
+      .mini-hand { min-height: 20px; margin-top: 3px; }
+      .mini-hand .card { width: 14px; height: 20px; margin-right: -7px; }
+      .center-tray { padding: 8px 10px; }
+      .tray-slots { gap: 7px; }
+      .pile-box { padding: 7px 8px; min-height: 72px; gap: 7px; }
+      .discard-stack { width: 42px; height: 58px; }
+      .player-dock { display: flex; flex-direction: column; justify-content: flex-end; }
+      .hand-row {
+        flex-wrap: wrap;
+        align-content: center;
+        gap: 6px 2px;
+        min-height: 0;
+        padding-top: 6px;
+      }
+      .hand-row .card {
+        width: 56px; height: 80px;
+        margin-right: -12px;
+        transform: none !important;
+      }
+      .hand-row .card.picked { transform: translateY(-10px) !important; }
+    }
+
+    /* Chat & Reactions */
     .chat-drawer { position: absolute; inset: 0; border-radius: 20px; background: rgba(8, 21, 18, 0.97); display: none; flex-direction: column; padding: 12px; z-index: 900; }
     .chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; font-size: 12px; text-align: left; }
     .chat-line { background: rgba(255,255,255,0.06); padding: 6px 9px; border-radius: 8px; }
@@ -292,12 +312,11 @@
 
   <div class="focus-scrim" id="focusScrim" onclick="setDeckFocused(false)"></div>
 
-  <div class="rotate-bar" id="rotateBar">
-    <div style="font-size:17px; font-weight:700; color:var(--gold-hi);">Landscape Mode</div>
-    <div style="font-size:12px; color:var(--muted); max-width:260px;">Tap below to enter fullscreen landscape, or rotate your phone.</div>
-    <div style="display:flex; gap:8px;">
-      <button class="btn-primary" onclick="requestLandscapeFullscreen()">Fullscreen Landscape</button>
-      <button class="btn-ghost" onclick="document.getElementById('rotateBar').classList.remove('open')">Stay Here</button>
+  <div class="rotate-banner" id="rotateBanner">
+    <span>Landscape gives a wider fan — portrait mode is active.</span>
+    <div style="display:flex; gap:5px; flex-shrink:0;">
+      <button class="btn-primary" style="padding:4px 8px; font-size:10px;" onclick="requestLandscapeFullscreen()">Rotate</button>
+      <button class="btn-ghost" style="padding:4px 8px; font-size:10px;" onclick="document.body.classList.add('hide-rotate-banner')">OK</button>
     </div>
   </div>
 
@@ -444,6 +463,7 @@
     <div class="hud-actions">
       <button id="startMatchBtn" class="btn-primary" onclick="startGame()">Start</button>
       <button id="claimWinBtn" class="btn-warn" style="display:none;" onclick="openDeclareModal()">Win</button>
+      <button id="soundToggleBtn" class="btn-ghost" onclick="toggleSound()">Sound: On</button>
       <button id="ledgerBtn" class="btn-ghost" onclick="requestLedger()">Ledger</button>
       <button id="reactionToggleBtn" class="btn-ghost" style="display:none;" onclick="toggleReactionPanel()">React</button>
       <button id="chatToggleBtn" class="btn-ghost" style="display:none;" onclick="toggleChatDrawer()">Chat<span id="unreadBadge" class="badge">0</span></button>
@@ -528,6 +548,7 @@
     let myPersistentBalance = 100.00, isHost = false, isActionPending = false, selectedCardIndex = -1, isSessionStopped = false;
     let unreadCount = 0, isChatOpen = false, lastHandCards = [], newlyDrawnCardId = null, newlyDrawnTimer = null;
     let dragState = { active: false, index: -1, ghost: null, startX: 0, startY: 0, moved: false };
+    let soundEnabled = true, audioCtx = null;
 
     const stateQueue = [];
     let queueTimer = null;
@@ -543,14 +564,76 @@
     ];
     let tourIdx = -1;
 
+    // Shared AudioContext unlocked on first user gesture
+    function unlockAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+    window.addEventListener('pointerdown', unlockAudio, { passive: true });
+    function toggleSound() {
+      unlockAudio();
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundToggleBtn').innerText = soundEnabled ? 'Sound: On' : 'Sound: Off';
+      if (soundEnabled) playCardSound('flip');
+    }
+
+    function playCardSound(type = 'flip') {
+      if (!soundEnabled) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        if (type === 'discard') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(150, now + 0.09);
+        } else if (type === 'win') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.08);
+          osc.frequency.setValueAtTime(784, now + 0.16);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(type === 'take' ? 490 : 390, now);
+          osc.frequency.exponentialRampToValueAtTime(240, now + 0.07);
+        }
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + (type === 'win' ? 0.28 : 0.09));
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + (type === 'win' ? 0.3 : 0.1));
+      } catch (e) {}
+    }
+
+    function launchFlightCard(fromEl, toEl, card = null, rotateDeg = 0) {
+      if (!fromEl || !toEl) return;
+      const sr = fromEl.getBoundingClientRect();
+      const dr = toEl.getBoundingClientRect();
+      const el = document.createElement('div');
+      el.className = card ? (card.isRed ? 'card red fly-card' : 'card fly-card') : 'card back fly-card';
+      el.style.left = `${sr.left}px`;
+      el.style.top = `${sr.top}px`;
+      el.style.transform = 'scale(1) rotate(0deg)';
+      if (card) {
+        el.innerHTML = `<div class="corner tl">${card.value}<br>${card.suit}</div><div class="corner br">${card.value}<br>${card.suit}</div><div class="pip">${card.suit}</div>`;
+      }
+      document.body.appendChild(el);
+      requestAnimationFrame(() => {
+        el.style.left = `${dr.left}px`;
+        el.style.top = `${dr.top}px`;
+        el.style.transform = `scale(0.95) rotate(${rotateDeg}deg)`;
+      });
+      setTimeout(() => el.remove(), 460);
+    }
+
     function setDeckFocused(focused) {
       document.getElementById('middleDock').classList.toggle('popped', focused);
       document.body.classList.toggle('deck-focused', focused);
     }
-    function toggleDeckFocus() {
-      setDeckFocused(!document.getElementById('middleDock').classList.contains('popped'));
-    }
-
+    function toggleDeckFocus() { setDeckFocused(!document.getElementById('middleDock').classList.contains('popped')); }
     function armPreviewTour() { tourArmed = true; tourShownThisSession = false; }
 
     function maybeStartTourAfterDeal(state) {
@@ -583,24 +666,24 @@
     function finishTour() { document.getElementById('tourLayer').style.display = 'none'; }
 
     async function requestLandscapeFullscreen() {
+      unlockAudio();
       try {
         if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
         if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
       } catch (e) {}
-      document.getElementById('rotateBar').classList.remove('open');
+      document.body.classList.add('hide-rotate-banner');
     }
-    function checkRotateBar() {
-      const bar = document.getElementById('rotateBar');
-      const portrait = window.innerWidth <= 900 && window.innerHeight > window.innerWidth;
-      bar.classList.toggle('open', portrait && !document.body.classList.contains('pre-login'));
-    }
-    window.addEventListener('resize', () => { checkRotateBar(); if (document.getElementById('tourLayer').style.display === 'block') placeTourStep(); });
+    window.addEventListener('resize', () => { if (document.getElementById('tourLayer').style.display === 'block') placeTourStep(); });
 
     socket.on('hostPromoted', () => { isHost = true; updateControlButtons(); });
     socket.on('joinedRoomSuccess', (d) => { mySeat = d.seat; isHost = d.isHost; updateControlButtons(); });
     socket.on('privateRuleAlert', (m) => { document.getElementById('ruleAlertText').innerText = m; document.getElementById('ruleAlertModal').style.display = 'grid'; });
     socket.on('cardSound', (t) => playCardSound(t));
-    socket.on('animateCard', (d) => triggerCardAnimation(d));
+    socket.on('animateCard', (d) => {
+      const src = d.source === 'deck' ? document.getElementById('deck-card') : document.getElementById('discard');
+      const dst = d.target === 'discard' ? document.getElementById('discard') : document.getElementById(`player-box-${mapSeatToDomIndex(d.targetPlayer)}`);
+      launchFlightCard(src, dst, d.card && !d.isPrivate ? d.card : null, d.target === 'discard' ? 12 : -8);
+    });
     socket.on('leaderboardData', (top) => {
       document.getElementById('leaderboardList').innerHTML = (!top || !top.length)
         ? '<p class="sheet-caption">No entries yet.</p>'
@@ -628,6 +711,7 @@
       document.getElementById('stealModal').style.display = 'grid';
     });
     socket.on('showWinnerAnnouncement', (d) => {
+      playCardSound('win');
       setDeckFocused(false);
       document.getElementById('announceTitle').innerText = d.winnerIdx === mySeat ? 'YOU WIN' : 'ROUND WINNER';
       document.getElementById('announceWinnerName').innerText = d.winnerName;
@@ -664,10 +748,23 @@
     function closeRuleAlert() { document.getElementById('ruleAlertModal').style.display = 'none'; }
     function respondSteal(a) { document.getElementById('stealModal').style.display = 'none'; socket.emit('respondSteal', a); }
     function requestLedger() { socket.emit('getLedgerHistory'); }
-    function startGame() { socket.emit('startGame'); }
+    function startGame() { unlockAudio(); playCardSound('flip'); socket.emit('startGame'); }
     function claimWin() { socket.emit('claimWin'); }
-    function drawCard() { if (!isActionPending) { isActionPending = true; selectedCardIndex = -1; setDeckFocused(false); socket.emit('playerDraw'); setTimeout(() => isActionPending = false, 350); } }
-    function takeDiscard() { if (!isActionPending) { isActionPending = true; selectedCardIndex = -1; setDeckFocused(false); socket.emit('playerTakeDiscard'); setTimeout(() => isActionPending = false, 350); } }
+    function drawCard() {
+      if (isActionPending) return;
+      unlockAudio(); isActionPending = true; selectedCardIndex = -1; setDeckFocused(false);
+      launchFlightCard(document.getElementById('deck-card'), document.getElementById('player-box-0'), null, -6);
+      playCardSound('flip');
+      socket.emit('playerDraw'); setTimeout(() => isActionPending = false, 350);
+    }
+    function takeDiscard() {
+      if (isActionPending) return;
+      unlockAudio(); isActionPending = true; selectedCardIndex = -1; setDeckFocused(false);
+      const top = currentGameState?.discardPile?.[currentGameState.discardPile.length - 1] || null;
+      launchFlightCard(document.getElementById('discard'), document.getElementById('player-box-0'), top, 6);
+      playCardSound('take');
+      socket.emit('playerTakeDiscard'); setTimeout(() => isActionPending = false, 350);
+    }
     function toggleReactionPanel() { const p = document.getElementById('reactionPanel'); p.style.display = p.style.display === 'flex' ? 'none' : 'flex'; }
     function sendReaction(m) { toggleReactionPanel(); socket.emit('sendReaction', m); }
     function toggleChatDrawer() { const d = document.getElementById('chatDrawer'); isChatOpen = d.style.display !== 'flex'; d.style.display = isChatOpen ? 'flex' : 'none'; if (isChatOpen) { unreadCount = 0; document.getElementById('unreadBadge').style.display = 'none'; } }
@@ -677,6 +774,7 @@
     function setRoomAction(a) { roomAction = a; document.getElementById('createRoomBtn').classList.toggle('active', a==='create'); document.getElementById('joinRoomBtn').classList.toggle('active', a==='join'); document.getElementById('activeRoomListWrap').style.display = a==='join' ? 'block' : 'none'; }
 
     function enterGame() {
+      unlockAudio();
       selectedTier = parseFloat(document.getElementById('roomTierSelect').value);
       const name = document.getElementById('playerNameInput').value.trim() || 'Player 1';
       const roomCode = document.getElementById('roomCodeInput').value.trim().toUpperCase() || 'KUA88';
@@ -688,14 +786,12 @@
       socket.emit('setBotDifficulty', isSoloMode ? document.getElementById('botDifficultySelect').value : 'normal');
       document.getElementById('startModal').style.display = 'none';
       document.body.classList.remove('pre-login');
-      checkRotateBar();
     }
 
     function quitGame() {
       socket.emit('leaveRoom'); finishTour(); setDeckFocused(false);
       stateQueue.length = 0; clearTimeout(queueTimer); queueTimer = null;
       document.body.classList.add('pre-login'); document.getElementById('startModal').style.display = 'grid';
-      document.getElementById('rotateBar').classList.remove('open');
     }
 
     function updateControlButtons() {
@@ -727,29 +823,6 @@
       document.getElementById('inspectModal').style.display = 'grid';
     }
 
-    function playCardSound(type) {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator(); const gain = ctx.createGain();
-        osc.frequency.setValueAtTime(type === 'flip' ? 440 : 260, ctx.currentTime);
-        gain.gain.setValueAtTime(0.05, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
-        osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.05);
-      } catch (e) {}
-    }
-
-    function triggerCardAnimation(data) {
-      const src = data.source === 'deck' ? document.getElementById('deck-card') : document.getElementById('discard');
-      const dst = data.target === 'discard' ? document.getElementById('discard') : document.getElementById(`player-box-${mapSeatToDomIndex(data.targetPlayer)}`);
-      if (!src || !dst) return;
-      const sr = src.getBoundingClientRect(), dr = dst.getBoundingClientRect();
-      const el = document.createElement('div');
-      el.className = data.card && !data.isPrivate ? 'card fly-card' : 'card back fly-card';
-      el.style.left = `${sr.left}px`; el.style.top = `${sr.top}px`;
-      document.body.appendChild(el);
-      requestAnimationFrame(() => { el.style.left = `${dr.left}px`; el.style.top = `${dr.top}px`; });
-      setTimeout(() => el.remove(), 440);
-    }
-
     function renderPokerCardHtml(card, isInteractive = false, index = 0, total = 8, isOpponent = false, isDiscard = false) {
       if (!card) return '';
       let cls = card.isRed ? 'card red' : 'card';
@@ -770,7 +843,7 @@
       if ((currentGameState.hands[mySeat] || []).length !== 8) return;
       const card = currentGameState.hands[mySeat][index];
       if (!card) return;
-      e.preventDefault(); e.stopPropagation();
+      unlockAudio(); e.preventDefault(); e.stopPropagation();
       const wrap = document.createElement('div'); wrap.innerHTML = renderPokerCardHtml(card);
       const ghost = wrap.firstElementChild; ghost.classList.add('drag-float');
       ghost.style.left = `${e.clientX}px`; ghost.style.top = `${e.clientY}px`;
@@ -795,15 +868,19 @@
       const zone = document.getElementById('discard-area').getBoundingClientRect();
       const dropped = e.clientX >= zone.left - 18 && e.clientX <= zone.right + 18 && e.clientY >= zone.top - 22 && e.clientY <= zone.bottom + 22;
       const idx = dragState.index, moved = dragState.moved;
+      const card = currentGameState?.hands?.[mySeat]?.[idx] || null;
       dragState.ghost?.remove();
       dragState = { active: false, index: -1, ghost: null, startX: 0, startY: 0, moved: false };
       document.getElementById('middleDock').classList.remove('drop-target');
       document.getElementById('discard-area').classList.remove('drag-hover');
       setDeckFocused(false);
-      if (dropped && !isActionPending) { isActionPending = true; selectedCardIndex = -1; socket.emit('discardCard', idx); setTimeout(() => isActionPending = false, 350); }
-      else if (!moved) {
-        if (selectedCardIndex === idx && !isActionPending) { isActionPending = true; socket.emit('discardCard', idx); selectedCardIndex = -1; setTimeout(() => isActionPending = false, 350); }
-        else { selectedCardIndex = idx; renderPlayerHand(); }
+      if ((dropped || (!moved && selectedCardIndex === idx)) && !isActionPending) {
+        isActionPending = true; selectedCardIndex = -1;
+        launchFlightCard(document.getElementById('player-box-0'), document.getElementById('discard'), card, 14);
+        playCardSound('discard');
+        socket.emit('discardCard', idx); setTimeout(() => isActionPending = false, 350);
+      } else if (!moved) {
+        selectedCardIndex = idx; renderPlayerHand();
       } else { renderPlayerHand(); }
     });
 
@@ -823,13 +900,28 @@
       const botName = next.playerNames?.[prevTurn] || `Seat ${prevTurn + 1}`;
       const topCard = next.discardPile?.[next.discardPile.length - 1];
       const cardLabel = topCard ? `${topCard.value}${topCard.suit}` : 'a card';
-      if (next.discardPile.length > prev.discardPile.length) return { seat: prevTurn, text: `${botName} discarded ${cardLabel}` };
-      if (next.deck.length < prev.deck.length) return { seat: prevTurn, text: `${botName} drew from deck` };
+      if (next.discardPile.length > prev.discardPile.length) {
+        return { seat: prevTurn, kind: 'discard', card: topCard, text: `${botName} discarded ${cardLabel}` };
+      }
+      if (next.deck.length < prev.deck.length) {
+        return { seat: prevTurn, kind: 'draw', card: null, text: `${botName} drew from deck` };
+      }
       return null;
     }
 
     function applyStateImmediate(state) {
       const delta = describeBotDelta(previousState, state);
+      if (delta) {
+        const seatEl = document.getElementById(`player-box-${mapSeatToDomIndex(delta.seat)}`);
+        if (delta.kind === 'discard') {
+          launchFlightCard(seatEl, document.getElementById('discard'), delta.card, 12);
+          playCardSound('discard');
+        } else if (delta.kind === 'draw') {
+          launchFlightCard(document.getElementById('deck-card'), seatEl, null, -6);
+          playCardSound('flip');
+        }
+      }
+
       previousState = state;
       currentGameState = state;
       isActionPending = false;
