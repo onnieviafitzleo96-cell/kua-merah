@@ -589,7 +589,8 @@ function declareWin(room, playerIdx, isInstantWin) {
   room.gameEnded = true;
   room.lastWinnerIdx = playerIdx;
 
-  const totalPoints = calculatePayout(room.hands[playerIdx], isInstantWin);
+  const winningHand = [...(room.hands[playerIdx] || [])];
+  const totalPoints = calculatePayout(winningHand, isInstantWin);
   const scale = room.roomTier / 10.0;
   const perPlayerCost = (totalPoints * 0.10) * scale;
   const totalWinnings = perPlayerCost * 3;
@@ -631,18 +632,21 @@ function declareWin(room, playerIdx, isInstantWin) {
   io.to(room.roomCode).emit('showWinnerAnnouncement', {
     winnerIdx: playerIdx,
     winnerName: room.playerNames[playerIdx],
-    winnings: totalWinnings
+    winnings: totalWinnings,
+    winningHand
   });
 
   scheduleRoomTimeout(room, () => {
     io.to(room.roomCode).emit('roundResultBreakdown', {
+      winnerIdx: playerIdx,
       winnerName: room.playerNames[playerIdx],
       points: totalPoints,
       perPlayerCost,
       totalWinnings,
       playerNames: room.playerNames,
       netChanges,
-      balances: room.balances
+      balances: room.balances,
+      winningHand
     });
     room.revealStage = 2;
     broadcastRoomState(room);
