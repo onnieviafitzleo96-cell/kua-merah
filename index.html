@@ -7,8 +7,6 @@
   <script src="/socket.io/socket.io.js"></script>
   <style>
     :root {
-      --glass-bg: rgba(14, 24, 52, 0.58);
-      --glass-bg-strong: rgba(8, 15, 36, 0.84);
       --glass-border: rgba(255, 255, 255, 0.24);
       --glass-highlight: rgba(255, 255, 255, 0.45);
       --gold: #ffd54f;
@@ -38,11 +36,11 @@
         linear-gradient(155deg, #060b1d 0%, #0d1b3e 48%, #071226 100%);
       color: #f8fafc;
       text-align: center;
-      padding: env(safe-area-inset-top, 6px) env(safe-area-inset-right, 10px) env(safe-area-inset-bottom, 6px) env(safe-area-inset-left, 10px);
+      padding: env(safe-area-inset-top, 4px) env(safe-area-inset-right, 8px) env(safe-area-inset-bottom, 4px) env(safe-area-inset-left, 8px);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       position: relative;
     }
 
@@ -80,33 +78,29 @@
 
     body > *:not(.parallax-layer) { position: relative; z-index: 1; }
 
-    /* Glossy glass utility */
     .glass-panel {
-      background:
-        linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 36%, rgba(10, 18, 42, 0.68) 100%);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 36%, rgba(10, 18, 42, 0.68) 100%);
       backdrop-filter: blur(18px) saturate(165%);
       -webkit-backdrop-filter: blur(18px) saturate(165%);
       border: 1px solid var(--glass-border);
-      box-shadow:
-        0 14px 34px rgba(0, 0, 0, 0.5),
-        inset 0 1px 0 var(--glass-highlight);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), inset 0 1px 0 var(--glass-highlight);
     }
 
-    /* Portrait rotate banner (browsers block forced auto-rotate) */
+    /* Hide game UI until logged in (keeps first screen strictly Welcome) */
+    body.pre-login .top-header,
+    body.pre-login .landscape-arena,
+    body.pre-login #reactionPanel {
+      display: none !important;
+    }
+
+    /* Portrait rotate hint */
     .rotate-hint {
       display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 1800;
-      background: rgba(5, 10, 26, 0.92);
-      backdrop-filter: blur(12px);
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      padding: 24px;
+      position: fixed; inset: 0; z-index: 1800;
+      background: rgba(5, 10, 26, 0.92); backdrop-filter: blur(12px);
+      flex-direction: column; justify-content: center; align-items: center; gap: 10px; padding: 24px;
     }
-    @media (max-width: 820px) and (orientation: portrait) {
+    @media (max-width: 860px) and (orientation: portrait) {
       .rotate-hint.show { display: flex; }
     }
 
@@ -115,48 +109,56 @@
       position: fixed; inset: 0;
       background: radial-gradient(circle at 50% 35%, #1d2f6f, #050814 78%);
       display: flex; flex-direction: column; justify-content: center; align-items: center;
-      z-index: 2000; transition: opacity 0.7s ease;
+      z-index: 2000; transition: opacity 0.65s ease;
     }
     .splash-title {
-      font-size: 36px; font-weight: 900; letter-spacing: 3px;
+      font-size: clamp(28px, 6vw, 40px); font-weight: 900; letter-spacing: 3px;
       background: linear-gradient(180deg, #ffffff, #ffe082 55%, #c084fc 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.45));
     }
-    .splash-cards { display: flex; gap: 10px; margin: 22px 0; }
+    .splash-cards { display: flex; gap: 10px; margin: 18px 0; }
     .splash-card-demo {
-      width: 56px; height: 82px; border-radius: 12px;
+      width: 52px; height: 76px; border-radius: 12px;
       background: linear-gradient(160deg, rgba(255,255,255,0.98), rgba(226,232,240,0.86));
-      border: 1px solid rgba(255,255,255,0.8);
       box-shadow: 0 12px 24px rgba(0,0,0,0.55);
       animation: shuffle 1.1s infinite alternate ease-in-out;
     }
     @keyframes shuffle {
       0% { transform: translateY(0) rotate(-6deg); }
-      100% { transform: translateY(-14px) rotate(6deg); }
+      100% { transform: translateY(-12px) rotate(6deg); }
     }
 
-    /* Modals */
+    /* Modals / Welcome Screen */
     .modal-overlay {
       position: fixed; inset: 0;
-      background: rgba(3, 7, 20, 0.78);
+      background: rgba(3, 7, 20, 0.84);
       backdrop-filter: blur(10px);
       display: flex; justify-content: center; align-items: center;
       z-index: 1000; padding: 12px;
     }
     .modal-box {
-      background: linear-gradient(155deg, rgba(30, 48, 102, 0.92), rgba(9, 15, 36, 0.96));
+      background: linear-gradient(155deg, rgba(30, 48, 102, 0.94), rgba(9, 15, 36, 0.97));
       border: 1px solid rgba(192, 132, 252, 0.55);
       box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255,255,255,0.35);
-      padding: 18px; border-radius: 20px;
-      max-width: 540px; width: 100%; max-height: 86dvh; overflow-y: auto;
+      padding: 16px 18px; border-radius: 22px;
+      max-width: 440px; width: 100%; max-height: 92dvh; overflow-y: auto;
       text-align: left;
     }
-    .modal-box h2, .modal-box h3 { color: var(--gold); margin-top: 0; text-align: center; }
+    .modal-box h2, .modal-box h3 { color: var(--gold); margin: 0 0 8px 0; text-align: center; font-size: 18px; }
 
-    .mode-toggle { display: flex; gap: 8px; margin-bottom: 10px; }
+    .resume-card {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(192, 132, 252, 0.2));
+      border: 1px solid rgba(255, 213, 79, 0.65);
+      border-radius: 16px; padding: 12px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .resume-meta { text-align: left; }
+    .resume-name { font-size: 14px; font-weight: 900; color: #fff; }
+    .resume-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+
+    .mode-toggle { display: flex; gap: 8px; margin-bottom: 8px; }
     .mode-btn {
-      flex: 1; padding: 10px 6px;
+      flex: 1; padding: 9px 6px;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(56, 189, 248, 0.45);
       color: #fff; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 12px;
@@ -167,235 +169,181 @@
     }
 
     .name-input, .tier-select {
-      width: 100%; padding: 10px; border-radius: 12px;
+      width: 100%; padding: 9px 10px; border-radius: 12px;
       border: 1px solid rgba(56, 189, 248, 0.5);
-      background: rgba(5, 11, 28, 0.78); color: #fff;
-      font-size: 14px; font-weight: 700; text-align: center; margin-bottom: 8px;
+      background: rgba(5, 11, 28, 0.8); color: #fff;
+      font-size: 13px; font-weight: 700; text-align: center; margin-bottom: 8px;
     }
     .tier-select { color: var(--gold); }
 
-    .rules-btn {
-      width: 100%; padding: 9px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px dashed rgba(255, 213, 79, 0.7);
-      color: var(--gold); font-weight: 700; border-radius: 12px; cursor: pointer; font-size: 12px;
+    .subtle-row { display: flex; gap: 6px; margin-top: 8px; }
+    .ghost-link-btn {
+      flex: 1; padding: 8px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e2e8f0; font-size: 11px; font-weight: 700;
     }
 
-    /* Header & Controls */
+    /* Compact Header */
     .top-header {
-      width: 100%; max-width: 1020px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 4px 10px; border-radius: 16px;
+      width: 100%; max-width: 1080px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 3px 10px; border-radius: 14px; flex-shrink: 0;
     }
     .top-header h1 {
-      margin: 0; font-size: 17px; letter-spacing: 1.4px;
+      margin: 0; font-size: clamp(13px, 2.2vw, 17px); letter-spacing: 1.2px;
       background: linear-gradient(180deg, #ffffff, #7dd3fc 55%, #ffd54f 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      white-space: nowrap;
     }
-    .controls-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
-    .action-banner {
-      display: inline-block; padding: 3px 10px; border-radius: 999px;
-      background: linear-gradient(90deg, #38bdf8, #c084fc, #ffd54f);
-      color: #071024; font-weight: 900; font-size: 11px;
-      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+    .status-pill {
+      padding: 2px 9px; border-radius: 999px;
+      background: rgba(255, 213, 79, 0.16); border: 1px solid rgba(255, 213, 79, 0.45);
+      color: var(--gold); font-size: clamp(10px, 1.6vw, 11px); font-weight: 800;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42vw;
     }
-    #status { margin: 0; font-size: 12px; color: #e2e8f0; font-weight: 700; }
+    .controls-bar { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
 
-    /* Landscape-First Table Arena */
+    /* Responsive Landscape Arena (fits every phone height cleanly) */
     .landscape-arena {
-      width: 100%; max-width: 1020px; flex: 1; min-height: 0;
-      border-radius: 26px; padding: 10px;
+      width: 100%; max-width: 1080px; flex: 1; min-height: 0;
+      border-radius: 20px; padding: clamp(5px, 1.1vh, 10px);
       display: grid;
-      grid-template-rows: auto 1fr auto;
-      gap: 8px;
+      grid-template-rows: minmax(68px, 23%) minmax(106px, 39%) minmax(96px, 38%);
+      gap: clamp(4px, 0.9vh, 8px);
       position: relative;
     }
 
     .opponents-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      width: 100%;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; min-height: 0;
     }
 
     .seat-glass {
-      border-radius: 18px; padding: 7px 8px;
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(6, 13, 32, 0.62));
+      border-radius: 14px; padding: 4px 7px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(6, 13, 32, 0.65));
       border: 1px solid rgba(255, 255, 255, 0.18);
       backdrop-filter: blur(14px);
-      position: relative;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
-      min-width: 0;
+      position: relative; min-height: 0;
+      display: flex; flex-direction: column; justify-content: center;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
     }
     .seat-glass.active-turn {
       border-color: var(--gold);
-      transform: translateY(-5px) scale(1.02);
-      box-shadow:
-        0 0 24px rgba(255, 213, 79, 0.55),
-        0 0 42px rgba(56, 189, 248, 0.35),
-        inset 0 0 16px rgba(255, 213, 79, 0.22);
+      transform: translateY(-3px) scale(1.015);
+      box-shadow: 0 0 20px rgba(255, 213, 79, 0.55), inset 0 0 12px rgba(255, 213, 79, 0.2);
     }
     .seat-glass.active-turn::after {
-      content: "ACTIVE TURN";
-      position: absolute; top: -9px; right: 10px;
+      content: "TURN";
+      position: absolute; top: -7px; right: 8px;
       background: linear-gradient(90deg, #ffd54f, #f59e0b);
-      color: #091124; font-size: 9px; font-weight: 900;
-      padding: 1px 7px; border-radius: 999px; letter-spacing: 0.6px;
+      color: #091124; font-size: 8px; font-weight: 900;
+      padding: 1px 6px; border-radius: 999px;
     }
-    .seat-name { margin: 0; font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .balance { font-size: 11px; font-weight: 800; color: var(--gold); margin-top: 1px; }
+    .seat-top-line { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .seat-name { margin: 0; font-size: clamp(10px, 1.8vw, 12px); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .balance { font-size: clamp(10px, 1.7vw, 11px); font-weight: 800; color: var(--gold); white-space: nowrap; }
 
-    /* Pop-Out Middle Dock (lifts on active turn + pops out on tap) */
+    /* Middle Dock */
     .middle-popout-dock {
-      border-radius: 24px;
-      padding: 10px 14px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(56, 189, 248, 0.12) 45%, rgba(10, 18, 44, 0.84) 100%);
+      border-radius: 18px;
+      padding: clamp(5px, 1vh, 9px) 12px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(56, 189, 248, 0.12) 45%, rgba(10, 18, 44, 0.85) 100%);
       border: 1px solid rgba(125, 211, 252, 0.62);
-      box-shadow:
-        0 16px 36px rgba(0, 0, 0, 0.58),
-        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.55);
       transform: translate3d(0, 0, 0) scale(1);
-      position: relative;
-      cursor: pointer;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+      position: relative; cursor: pointer; min-height: 0;
       display: flex; flex-direction: column; justify-content: center;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.25s ease;
     }
     .middle-popout-dock.turn-active {
-      transform: translate3d(0, -8px, 0) scale(1.025);
+      transform: translate3d(0, -5px, 0) scale(1.015);
       border-color: var(--gold);
-      box-shadow:
-        0 22px 46px rgba(0, 0, 0, 0.62),
-        0 0 28px rgba(255, 213, 79, 0.36),
-        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.62), 0 0 24px rgba(255, 213, 79, 0.32);
     }
     .middle-popout-dock.popped-out,
     .middle-popout-dock.drop-ready {
-      transform: translate3d(0, -18px, 0) scale(1.06);
+      transform: translate3d(0, -12px, 0) scale(1.04);
       z-index: 40;
       border-color: var(--emerald);
-      box-shadow:
-        0 28px 60px rgba(0, 0, 0, 0.75),
-        0 0 36px rgba(52, 211, 153, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      box-shadow: 0 24px 52px rgba(0, 0, 0, 0.72), 0 0 32px rgba(52, 211, 153, 0.5);
     }
     .dock-header {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 10px; font-weight: 800; letter-spacing: 0.8px;
-      color: var(--gold); text-transform: uppercase; margin-bottom: 6px;
+      font-size: 9px; font-weight: 800; letter-spacing: 0.6px; color: var(--gold); margin-bottom: 4px;
     }
-    .dock-grid {
-      display: grid; grid-template-columns: 1fr 1.25fr; gap: 12px; align-items: center;
-    }
+    .dock-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; align-items: center; min-height: 0; }
     .dock-card-slot {
-      border-radius: 18px; padding: 8px;
-      background: rgba(6, 12, 30, 0.58);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      border-radius: 14px; padding: 5px 8px;
+      background: rgba(6, 12, 30, 0.58); border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .drop-zone-slot {
-      border: 1.5px dashed rgba(255, 213, 79, 0.75);
-      background: rgba(255, 213, 79, 0.08);
-    }
-    .drop-zone-slot.drag-over {
-      border-style: solid;
-      border-color: var(--emerald);
-      background: rgba(52, 211, 153, 0.22);
-    }
+    .drop-zone-slot { border: 1.5px dashed rgba(255, 213, 79, 0.75); background: rgba(255, 213, 79, 0.08); }
+    .drop-zone-slot.drag-over { border-style: solid; border-color: var(--emerald); background: rgba(52, 211, 153, 0.22); }
+    .slot-meta { text-align: left; display: flex; flex-direction: column; gap: 3px; }
     .pile-label { font-size: 11px; font-weight: 800; }
     .deck-count-label { font-size: 10px; color: #cbd5e1; }
 
     /* Cards */
     .poker-card {
-      display: inline-block; width: 46px; height: 66px;
+      display: inline-block;
+      width: clamp(34px, 5.2vw, 46px);
+      height: clamp(48px, 7.6vh, 66px);
       background: linear-gradient(165deg, #ffffff 0%, #eef2ff 100%);
-      color: #111; border-radius: 9px; position: relative;
-      font-family: "Georgia", serif;
+      color: #111; border-radius: 8px; position: relative; font-family: "Georgia", serif;
       border: 1px solid rgba(255, 255, 255, 0.95);
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.98);
-      user-select: none; touch-action: none;
-      transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease;
-      overflow: hidden; flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      user-select: none; touch-action: none; flex-shrink: 0;
+      transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s ease;
     }
     .poker-card.red { color: #dc2626; }
     .poker-card .corner { position: absolute; font-weight: 800; line-height: 0.95; text-align: center; }
-    .poker-card .corner.top-left { top: 3px; left: 3px; }
-    .poker-card .corner.bottom-right { bottom: 3px; right: 3px; transform: rotate(180deg); }
-    .poker-card .corner .rank { font-size: 11px; display: block; font-family: "Arial", sans-serif; font-weight: 900; }
-    .poker-card .corner .suit-mini { font-size: 8px; display: block; }
-    .poker-card .center-graphics.single-pip {
-      position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; font-size: 20px;
-    }
-    .poker-card .face-card-art {
-      position: absolute; top: 10px; bottom: 10px; left: 4px; right: 4px;
-      border: 1px solid currentColor; border-radius: 4px;
-      display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 1px;
-    }
-    .poker-card .face-card-art .face-head { font-size: 12px; line-height: 1; }
-    .poker-card .face-card-art .face-title { font-family: "Arial", sans-serif; font-size: 5px; font-weight: 900; }
-
+    .poker-card .corner.top-left { top: 2px; left: 2px; }
+    .poker-card .corner.bottom-right { bottom: 2px; right: 2px; transform: rotate(180deg); }
+    .poker-card .corner .rank { font-size: 10px; display: block; font-family: "Arial", sans-serif; font-weight: 900; }
+    .poker-card .corner .suit-mini { font-size: 7px; display: block; }
+    .poker-card .center-graphics.single-pip { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; font-size: 18px; }
     .poker-card.back {
-      background:
-        radial-gradient(circle at 28% 22%, rgba(255,255,255,0.34), transparent 45%),
-        repeating-linear-gradient(45deg, #7c3aed 0, #7c3aed 5px, #312e81 5px, #312e81 10px);
+      background: radial-gradient(circle at 28% 22%, rgba(255,255,255,0.34), transparent 45%), repeating-linear-gradient(45deg, #7c3aed 0, #7c3aed 5px, #312e81 5px, #312e81 10px);
       border: 1.5px solid rgba(255, 255, 255, 0.8);
     }
-    .poker-card.newly-drawn {
-      border-color: var(--gold);
-      box-shadow: 0 0 20px rgba(255, 213, 79, 0.95);
-      transform: translateY(-10px) scale(1.06);
-    }
-    .poker-card.selected-to-discard {
-      border-color: var(--gold);
-      box-shadow: 0 0 18px rgba(255, 213, 79, 0.9);
-      z-index: 150 !important;
-    }
+    .poker-card.newly-drawn { border-color: var(--gold); box-shadow: 0 0 18px rgba(255, 213, 79, 0.95); transform: translateY(-8px) scale(1.06); }
+    .poker-card.selected-to-discard { border-color: var(--gold); box-shadow: 0 0 16px rgba(255, 213, 79, 0.9); z-index: 150 !important; }
     .poker-card.dragging-source { opacity: 0.25; }
 
-    .drag-ghost {
-      position: fixed; z-index: 6000; pointer-events: none;
-      transform: translate(-50%, -50%) scale(1.15) rotate(-4deg);
-      box-shadow: 0 22px 42px rgba(0, 0, 0, 0.75), 0 0 24px rgba(255, 213, 79, 0.75);
-    }
-    .flying-card {
-      position: fixed !important; z-index: 5000 !important; pointer-events: none;
-      transition: all 0.55s cubic-bezier(0.16, 1, 0.3, 1);
-    }
+    .drag-ghost { position: fixed; z-index: 6000; pointer-events: none; transform: translate(-50%, -50%) scale(1.15) rotate(-4deg); }
+    .flying-card { position: fixed !important; z-index: 5000 !important; pointer-events: none; transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
 
-    .mini-backs {
-      display: flex; justify-content: center; align-items: center;
-      min-height: 40px; margin-top: 4px;
-    }
-    .mini-backs .poker-card {
-      width: 24px; height: 36px; border-radius: 5px; margin-right: -14px;
-    }
+    .mini-backs { display: flex; justify-content: center; align-items: center; min-height: 28px; margin-top: 2px; }
+    .mini-backs .poker-card { width: 18px; height: 26px; border-radius: 4px; margin-right: -10px; }
     .mini-backs .poker-card:last-child { margin-right: 0; }
 
-    .discard-container { position: relative; width: 50px; height: 70px; }
+    .discard-container { position: relative; width: 42px; height: 58px; flex-shrink: 0; }
     .discard-container .poker-card { position: absolute; top: 2px; left: 2px; }
-    .empty-label { line-height: 70px; font-size: 10px; color: #94a3b8; }
+    .empty-label { line-height: 58px; font-size: 9px; color: #94a3b8; }
 
     /* Player Hand */
-    #player-box-0 { padding: 8px 12px; }
+    #player-box-0 { padding: 6px 10px; justify-content: space-between; }
     .hand-fan-container {
       display: flex; justify-content: center; align-items: flex-end;
-      padding: 14px 4px 2px 4px; min-height: 96px; width: 100%;
+      padding: 8px 4px 2px 4px; flex: 1; min-height: 0;
     }
     #hand-0 .poker-card {
-      width: 60px; height: 86px; border-radius: 10px; margin-right: -22px;
+      width: clamp(44px, 7.6vw, 66px);
+      height: clamp(64px, 14.5vh, 96px);
+      border-radius: 10px;
+      margin-right: clamp(-24px, -2.6vw, -14px);
     }
     #hand-0 .poker-card:last-child { margin-right: 0; }
-    #hand-0 .poker-card .corner .rank { font-size: 13px; }
-    #hand-0 .poker-card .corner .suit-mini { font-size: 9px; }
-    #hand-0 .poker-card .center-graphics.single-pip { font-size: 26px; }
-    .drag-hint { font-size: 10px; color: #cbd5e1; margin-top: 2px; }
+    #hand-0 .poker-card .corner .rank { font-size: clamp(10px, 1.8vw, 14px); }
+    #hand-0 .poker-card .center-graphics.single-pip { font-size: clamp(18px, 3.4vw, 28px); }
+    .drag-hint { font-size: 9px; color: #cbd5e1; }
 
     /* Buttons */
     button {
-      padding: 6px 12px; font-size: 11px; font-weight: 800;
+      padding: 5px 10px; font-size: 11px; font-weight: 800;
       border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.28);
       background: linear-gradient(180deg, #ffe082, #f59e0b);
       color: #091124; cursor: pointer;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
     button:disabled { opacity: 0.35; cursor: not-allowed; }
     .stop-btn { background: linear-gradient(180deg, #fb923c, #ea580c); color: #fff; }
@@ -408,9 +356,9 @@
     .leaderboard-row.top1 { color: var(--gold); font-weight: 800; }
 
     .chat-drawer {
-      position: absolute; inset: 0; border-radius: 24px;
+      position: absolute; inset: 0; border-radius: 18px;
       background: rgba(6, 12, 30, 0.95); backdrop-filter: blur(14px);
-      display: none; flex-direction: column; padding: 10px; z-index: 1200;
+      display: none; flex-direction: column; padding: 8px; z-index: 1200;
     }
     .chat-messages { flex: 1; overflow-y: auto; text-align: left; font-size: 11px; display: flex; flex-direction: column; gap: 4px; }
     .chat-msg { background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 8px; }
@@ -418,80 +366,88 @@
     .chat-input-wrap input { flex: 1; border-radius: 8px; border: 1px solid var(--glass-border); background: #071024; color: #fff; padding: 6px; font-size: 12px; }
     .unread-badge { position: absolute; top: -5px; right: -5px; background: #ef4444; color: #fff; border-radius: 50%; font-size: 9px; width: 15px; height: 15px; line-height: 15px; display: none; }
 
-    .reaction-bubble {
-      position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
-      background: var(--gold); color: #091124; font-weight: 900; font-size: 11px;
-      padding: 2px 8px; border-radius: 999px; white-space: nowrap; z-index: 3000;
-    }
-    .reaction-panel {
-      position: fixed; bottom: 72px; right: 12px; max-width: 240px;
-      border-radius: 16px; padding: 8px; display: none; flex-direction: column; gap: 6px; z-index: 2500;
-    }
+    .reaction-bubble { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #091124; font-weight: 900; font-size: 10px; padding: 2px 7px; border-radius: 999px; z-index: 3000; }
+    .reaction-panel { position: fixed; bottom: 64px; right: 10px; max-width: 230px; border-radius: 14px; padding: 7px; display: none; z-index: 2500; }
     .grid-btn { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
 
-    @media (prefers-reduced-motion: reduce) {
-      .parallax-layer, .seat-glass, .middle-popout-dock, .poker-card { transition: none !important; }
+    /* Premium First-Visit Spotlight Tour */
+    .tour-backdrop {
+      position: fixed; inset: 0; z-index: 3500;
+      background: rgba(3, 7, 20, 0.72);
+      display: none;
     }
+    .tour-highlight {
+      position: relative !important;
+      z-index: 3600 !important;
+      box-shadow: 0 0 0 3px var(--gold), 0 0 36px rgba(255, 213, 79, 0.75) !important;
+    }
+    .tour-card {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+      z-index: 3700; width: min(400px, calc(100vw - 24px));
+      border-radius: 18px; padding: 12px 14px; text-align: left;
+      display: none;
+    }
+    .tour-title { font-size: 13px; font-weight: 900; color: var(--gold); }
+    .tour-body { font-size: 12px; color: #e2e8f0; margin: 4px 0 10px 0; line-height: 1.4; }
+    .tour-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   </style>
 </head>
-<body>
+<body class="pre-login">
 
-  <!-- Parallax Layers -->
   <div class="parallax-layer parallax-aurora"></div>
   <div class="parallax-layer parallax-grid"></div>
   <div class="parallax-layer parallax-orbs"></div>
 
-  <!-- Soft Landscape Hint (portrait phones) -->
   <div id="rotateHint" class="rotate-hint">
     <div style="font-size:32px;">↻</div>
     <div style="font-size:16px; font-weight:800; color:var(--gold);">Rotate to Landscape</div>
-    <div style="font-size:12px; color:#cbd5e1; max-width:260px;">Browsers block automatic screen lock, so turn your phone sideways for the full table.</div>
-    <button onclick="document.getElementById('rotateHint').classList.remove('show')" style="margin-top:6px;">Play Anyway</button>
+    <div style="font-size:12px; color:#cbd5e1; max-width:260px;">Turn your phone sideways for the full table.</div>
+    <button onclick="document.getElementById('rotateHint').classList.remove('show')">Play Anyway</button>
   </div>
 
   <!-- Splash -->
   <div id="splashScreen" class="splash-overlay">
     <div class="splash-title">KUA MERAH</div>
-    <div style="font-size:13px; color:#bae6fd; margin-top:4px;">Glossy Landscape Edition</div>
     <div class="splash-cards">
-      <div class="splash-card-demo" style="color:#dc2626; line-height:82px; font-size:22px; font-weight:900;">K♥</div>
-      <div class="splash-card-demo" style="color:#111; line-height:82px; font-size:22px; font-weight:900;">10♠</div>
-      <div class="splash-card-demo" style="color:#dc2626; line-height:82px; font-size:22px; font-weight:900;">A♦</div>
+      <div class="splash-card-demo" style="color:#dc2626; line-height:76px; font-size:20px; font-weight:900;">K♥</div>
+      <div class="splash-card-demo" style="color:#111; line-height:76px; font-size:20px; font-weight:900;">10♠</div>
+      <div class="splash-card-demo" style="color:#dc2626; line-height:76px; font-size:20px; font-weight:900;">A♦</div>
     </div>
   </div>
 
-  <!-- Entry Modal -->
+  <!-- Clean Welcome-First Entry Modal -->
   <div id="startModal" class="modal-overlay">
     <div class="modal-box">
-      <h2 id="welcomeGreetingHeader">Welcome, Player! 👋</h2>
-      <div style="text-align:center; margin-bottom:10px; background:rgba(56,189,248,0.14); padding:7px; border-radius:12px; border:1px solid rgba(255,213,79,0.45);">
-        <span style="font-size:12px; color:#cbd5e1;">Your Balance: </span>
-        <span id="welcomeBalanceText" style="font-size:16px; font-weight:800; color:var(--gold);">$100.00</span>
+      <h2 id="welcomeGreetingHeader">Welcome to Kua Merah</h2>
+
+      <div id="resumeCard" class="resume-card" style="display:none;">
+        <div class="resume-meta">
+          <div id="resumeName" class="resume-name">Player 1</div>
+          <div id="resumeSub" class="resume-sub">Solo • $10 Tier</div>
+        </div>
+        <button onclick="quickResumeGame()">Continue</button>
       </div>
-      <div style="display:flex; gap:6px; margin-bottom:10px;">
-        <button class="rules-btn" style="flex:1;" onclick="openRulesModal()">📖 Rules</button>
-        <button class="rules-btn" style="flex:1; border-color:#34d399; color:#34d399;" onclick="openLeaderboardModal()">🏆 Leaderboard</button>
-      </div>
+
       <div class="mode-toggle">
-        <button id="soloModeBtn" class="mode-btn active" onclick="setPlayMode(true)">Play Solo vs Bots</button>
-        <button id="friendsModeBtn" class="mode-btn" onclick="setPlayMode(false)">Play with Friends</button>
+        <button id="soloModeBtn" class="mode-btn active" onclick="setPlayMode(true)">Solo vs Bots</button>
+        <button id="friendsModeBtn" class="mode-btn" onclick="setPlayMode(false)">Friends</button>
       </div>
-      <div style="display:flex; gap:6px; margin-bottom:8px;">
-        <input type="text" id="playerNameInput" class="name-input" placeholder="Enter Your Name" value="Player 1" maxlength="15" style="margin-bottom:0; flex:1;" oninput="updatePersonalizedHeader(this.value)">
-        <button id="editNameBtn" onclick="enableNameEdit()" style="display:none;">Edit</button>
-      </div>
+
+      <input type="text" id="playerNameInput" class="name-input" placeholder="Your nickname" value="Player 1" maxlength="15" oninput="updatePersonalizedHeader(this.value)">
+
       <div id="roomCodeContainer" style="display:none;">
         <div style="display:flex; gap:6px; margin-bottom:6px;">
-          <button id="createRoomBtn" class="mode-btn active" onclick="setRoomAction('create')">Create Room</button>
-          <button id="joinRoomBtn" class="mode-btn" onclick="setRoomAction('join')">Join Room</button>
+          <button id="createRoomBtn" class="mode-btn active" onclick="setRoomAction('create')">Create</button>
+          <button id="joinRoomBtn" class="mode-btn" onclick="setRoomAction('join')">Join</button>
         </div>
         <div id="activeRoomListWrap" style="display:none; margin-bottom:6px;">
           <select id="activeRoomSelect" class="tier-select" onchange="selectRoomFromDropdown(this.value)">
-            <option value="">-- Select a Room to Join --</option>
+            <option value="">-- Select a Room --</option>
           </select>
         </div>
-        <input type="text" id="roomCodeInput" class="name-input" placeholder="ENTER CODE" value="KUA88" maxlength="10" style="text-transform:uppercase;">
+        <input type="text" id="roomCodeInput" class="name-input" placeholder="ROOM CODE" value="KUA88" maxlength="10" style="text-transform:uppercase;">
       </div>
+
       <div id="botDifficultyContainer">
         <select id="botDifficultySelect" class="tier-select" onchange="updateBotDifficulty(this.value)">
           <option value="easy">Easy Bots</option>
@@ -499,36 +455,43 @@
           <option value="hard">Hard Bots</option>
         </select>
       </div>
+
       <select id="roomTierSelect" class="tier-select">
-        <option value="10">$10 Room Tier (1 pt = $0.10)</option>
-        <option value="30">$30 Room Tier (1 pt = $0.30)</option>
-        <option value="50">$50 Room Tier (1 pt = $0.50)</option>
-        <option value="100">$100 Room Tier (1 pt = $1.00)</option>
-        <option value="500">$500 Room Tier (1 pt = $5.00)</option>
+        <option value="10">$10 Table</option>
+        <option value="30">$30 Table</option>
+        <option value="50">$50 Table</option>
+        <option value="100">$100 Table</option>
+        <option value="500">$500 Table</option>
       </select>
-      <button onclick="enterGame()" style="width:100%; padding:11px; font-size:14px;">Enter Glossy Table</button>
+
+      <button onclick="enterGame()" style="width:100%; padding:11px; font-size:14px;">Enter Table</button>
+
+      <div class="subtle-row">
+        <button class="ghost-link-btn" onclick="openLeaderboardModal()">🏆 Leaderboard</button>
+        <button class="ghost-link-btn" onclick="openRulesModal()">📖 Rules & Tour</button>
+      </div>
     </div>
   </div>
 
   <!-- Secondary Modals -->
   <div id="leaderboardModal" class="modal-overlay" style="display:none; z-index:1250;">
     <div class="modal-box">
-      <h2>🏆 Top Player Leaderboard</h2>
+      <h2>🏆 Top Players</h2>
       <div id="leaderboardList"></div>
-      <button onclick="closeLeaderboardModal()" style="width:100%; margin-top:12px;">Close</button>
+      <button onclick="closeLeaderboardModal()" style="width:100%; margin-top:10px;">Close</button>
     </div>
   </div>
   <div id="winnerAnnounceModal" class="modal-overlay" style="display:none; z-index:1100;">
     <div class="modal-box" style="text-align:center;">
-      <h1 id="announceTitle" style="color:var(--gold); margin:0 0 6px 0;">🎉 ROUND WINNER!</h1>
-      <h2 id="announceWinnerName" style="color:#fff; margin:0 0 8px 0;">Player 1</h2>
-      <div id="announceWinningsText" style="font-size:20px; font-weight:900; color:#34d399;">+$15.00</div>
+      <h2 id="announceTitle" style="color:var(--gold);">🎉 ROUND WINNER!</h2>
+      <div id="announceWinnerName" style="font-size:16px; font-weight:800; margin-bottom:6px;">Player 1</div>
+      <div id="announceWinningsText" style="font-size:22px; font-weight:900; color:#34d399;">+$15.00</div>
     </div>
   </div>
   <div id="declareModal" class="modal-overlay" style="display:none;">
     <div class="modal-box" style="text-align:center;">
       <h2>🏆 4 PAIRS COMPLETE!</h2>
-      <p style="font-size:13px;">Declare an instant win now or keep drawing.</p>
+      <p style="font-size:12px;">Declare win now or keep drawing.</p>
       <div style="display:flex; gap:8px;">
         <button onclick="claimWin(); closeDeclareModal();" style="flex:1;">Declare Win</button>
         <button onclick="closeDeclareModal();" style="flex:1;">Keep Drawing</button>
@@ -537,51 +500,54 @@
   </div>
   <div id="breakdownModal" class="modal-overlay" style="display:none;">
     <div class="modal-box">
-      <h2>📊 Round Result Breakdown</h2>
-      <p id="breakdownWinnerSubtitle" style="text-align:center; font-size:12px; color:#cbd5e1;"></p>
+      <h2>📊 Round Breakdown</h2>
+      <p id="breakdownWinnerSubtitle" style="text-align:center; font-size:11px; color:#cbd5e1; margin:0 0 8px 0;"></p>
       <div id="breakdownList"></div>
-      <div style="text-align:center; margin-top:12px; font-weight:800; color:var(--gold);">New Balance: <span id="breakdownNewBalance">$100.00</span></div>
-      <button onclick="closeBreakdownModal()" style="width:100%; margin-top:12px;">Continue</button>
+      <div style="text-align:center; margin-top:10px; font-weight:800; color:var(--gold);">Balance: <span id="breakdownNewBalance">$100.00</span></div>
+      <button onclick="closeBreakdownModal()" style="width:100%; margin-top:10px;">Continue</button>
     </div>
   </div>
   <div id="ledgerModal" class="modal-overlay" style="display:none; z-index:1200;">
     <div class="modal-box">
-      <h2>📜 Transaction Ledger</h2>
-      <p id="ledgerRoundCounter" style="text-align:center; font-size:11px; color:#cbd5e1;"></p>
+      <h2>📜 Ledger</h2>
+      <p id="ledgerRoundCounter" style="text-align:center; font-size:11px; color:#cbd5e1; margin:0 0 6px 0;"></p>
       <div id="roundHistoryLogs"></div>
       <div id="playerSettlementSummaries"></div>
-      <button onclick="closeLedgerModal()" style="width:100%; margin-top:12px;">Close Ledger</button>
+      <button onclick="closeLedgerModal()" style="width:100%; margin-top:10px;">Close</button>
     </div>
   </div>
   <div id="rulesModal" class="modal-overlay" style="display:none;">
     <div class="modal-box">
-      <h2>📖 Kua Merah Rules</h2>
-      <p style="font-size:12px; line-height:1.5;">Form 4 pairs (8 cards). Drag a card from your hand onto the Discard drop zone to discard, or tap twice. Tap the middle dock to pop it out. Only the host can stop the session; other players quit into a bot seat.</p>
-      <button onclick="closeRulesModal()" style="width:100%;">Close Rules</button>
+      <h2>📖 How to Play</h2>
+      <p style="font-size:12px; line-height:1.5;">Form 4 pairs (8 cards). Drag a card to Discard or tap twice. Tap the middle dock to pop it out.</p>
+      <div style="display:flex; gap:8px;">
+        <button onclick="closeRulesModal(); startSpotlightTour(true);" class="ledger-btn" style="flex:1;">Replay Tour</button>
+        <button onclick="closeRulesModal()" style="flex:1;">Close</button>
+      </div>
     </div>
   </div>
   <div id="ruleAlertModal" class="modal-overlay" style="display:none;">
     <div class="modal-box" style="text-align:center;">
       <h2>⚠️ Notice</h2>
-      <p id="ruleAlertText" style="font-size:13px;"></p>
+      <p id="ruleAlertText" style="font-size:12px;"></p>
       <button onclick="closeRuleAlert()" style="width:100%;">Got It</button>
     </div>
   </div>
   <div id="stealModal" class="modal-overlay" style="display:none;">
     <div class="modal-box" style="text-align:center;">
-      <h2>⚡ STEAL CARD TO WIN?</h2>
-      <p id="stealPromptText" style="font-size:13px;"></p>
+      <h2>⚡ STEAL TO WIN?</h2>
+      <p id="stealPromptText" style="font-size:12px;"></p>
       <div id="stealCardPreview" style="margin:8px 0;"></div>
       <div style="display:flex; gap:8px;">
-        <button onclick="respondSteal(true)" style="flex:1;">Steal & Win</button>
+        <button onclick="respondSteal(true)" style="flex:1;">Steal</button>
         <button onclick="respondSteal(false)" style="flex:1;">Pass</button>
       </div>
     </div>
   </div>
   <div id="inspectModal" class="modal-overlay" style="display:none;">
     <div class="modal-box">
-      <h2 id="inspectTitle">Inspecting Cards</h2>
-      <div id="inspectGrid" style="display:flex; flex-wrap:wrap; justify-content:center; gap:5px; margin:10px 0;"></div>
+      <h2 id="inspectTitle">Cards</h2>
+      <div id="inspectGrid" style="display:flex; flex-wrap:wrap; justify-content:center; gap:5px; margin:8px 0;"></div>
       <button onclick="closeInspectModal()" style="width:100%;">Close</button>
     </div>
   </div>
@@ -597,53 +563,46 @@
     </div>
   </div>
 
-  <!-- Header -->
+  <!-- Compact Header -->
   <div class="top-header glass-panel">
     <h1>KUA MERAH</h1>
-    <span id="actionLog" class="action-banner">Join a room tier to begin.</span>
-    <span id="status">Ready</span>
+    <span id="status" class="status-pill">Ready</span>
     <div class="controls-bar">
-      <button id="startMatchBtn" onclick="startGame()">Start Game</button>
-      <button id="claimWinBtn" onclick="openDeclareModal()" style="display:none;">🏆 DECLARE WIN</button>
-      <button id="ledgerBtn" onclick="requestLedger()" class="ledger-btn">📜 Ledger</button>
-      <button id="reactionToggleBtn" onclick="toggleReactionPanel()" class="chat-btn" style="display:none;">💬 Banter</button>
-      <button id="chatToggleBtn" onclick="toggleChatDrawer()" class="chat-btn" style="display:none;">✉️ Chat <span id="unreadBadge" class="unread-badge">0</span></button>
-      <button id="sessionControlBtn" onclick="handleSessionControl()" class="stop-btn">🛑 Stop Game</button>
+      <button id="startMatchBtn" onclick="startGame()">Start</button>
+      <button id="claimWinBtn" onclick="openDeclareModal()" style="display:none;">🏆 Win</button>
+      <button id="ledgerBtn" onclick="requestLedger()" class="ledger-btn">Ledger</button>
+      <button id="reactionToggleBtn" onclick="toggleReactionPanel()" class="chat-btn" style="display:none;">💬</button>
+      <button id="chatToggleBtn" onclick="toggleChatDrawer()" class="chat-btn" style="display:none;">✉<span id="unreadBadge" class="unread-badge">0</span></button>
+      <button id="sessionControlBtn" onclick="handleSessionControl()" class="stop-btn">Stop</button>
     </div>
-    <div id="hostWaitingNotice" style="display:none; font-size:11px; color:var(--gold); font-weight:700; width:100%;">Waiting for Host (<span id="hostNameSpan">Host</span>)...</div>
   </div>
 
-  <!-- Landscape Glass Arena -->
+  <!-- Landscape Arena -->
   <div class="landscape-arena glass-panel">
-    <!-- Opponents Row -->
     <div class="opponents-row">
       <div id="player-box-3" class="seat-glass">
-        <h3 id="name-3" class="seat-name">Player 4</h3>
-        <div id="bal-3" class="balance">$100.00</div>
+        <div class="seat-top-line"><h3 id="name-3" class="seat-name">P4</h3><span id="bal-3" class="balance">$100</span></div>
         <div id="hand-3" class="mini-backs"></div>
       </div>
       <div id="player-box-2" class="seat-glass">
-        <h3 id="name-2" class="seat-name">Player 3</h3>
-        <div id="bal-2" class="balance">$100.00</div>
+        <div class="seat-top-line"><h3 id="name-2" class="seat-name">P3</h3><span id="bal-2" class="balance">$100</span></div>
         <div id="hand-2" class="mini-backs"></div>
       </div>
       <div id="player-box-1" class="seat-glass">
-        <h3 id="name-1" class="seat-name">Player 2</h3>
-        <div id="bal-1" class="balance">$100.00</div>
+        <div class="seat-top-line"><h3 id="name-1" class="seat-name">P2</h3><span id="bal-1" class="balance">$100</span></div>
         <div id="hand-1" class="mini-backs"></div>
       </div>
     </div>
 
-    <!-- Pop-Out Middle Dock -->
     <div id="middleDock" class="middle-popout-dock" onclick="toggleMiddleDockPop()">
       <div class="dock-header">
         <span id="watermarkLabel">♠ KUA MERAH ♥</span>
-        <span style="color:#e2e8f0;">TAP DOCK TO POP • DRAG CARD TO DISCARD</span>
+        <span id="actionLog" style="color:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:62%;">Tap dock to pop</span>
       </div>
 
       <div id="chatDrawer" class="chat-drawer" onclick="event.stopPropagation()">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <span style="font-size:11px; font-weight:800; color:var(--gold);">💬 Room Chat</span>
+          <span style="font-size:11px; font-weight:800; color:var(--gold);">Chat</span>
           <button onclick="toggleChatDrawer()" style="padding:2px 7px; font-size:10px;">✕</button>
         </div>
         <div id="chatMessages" class="chat-messages"></div>
@@ -655,29 +614,41 @@
 
       <div class="dock-grid">
         <div id="deck-area" class="dock-card-slot inspectable" onclick="event.stopPropagation(); inspectCards('deck')">
-          <div class="pile-label">Middle Deck</div>
           <div id="deck-card" class="poker-card back"></div>
-          <div class="deck-count-label"><span id="deck-count" style="color:var(--gold); font-weight:800;">52</span> left</div>
-          <button id="drawBtn" onclick="event.stopPropagation(); drawCard();" disabled>Draw</button>
+          <div class="slot-meta">
+            <div class="pile-label">Deck (<span id="deck-count" style="color:var(--gold);">52</span>)</div>
+            <button id="drawBtn" onclick="event.stopPropagation(); drawCard();" disabled>Draw</button>
+          </div>
         </div>
 
         <div id="discard-area" class="dock-card-slot drop-zone-slot inspectable" onclick="event.stopPropagation(); inspectCards('discard')">
-          <div class="pile-label">Discard Zone</div>
           <div class="discard-container" id="discard"><span class="empty-label">Empty</span></div>
-          <div class="deck-count-label">Drop or Tap</div>
-          <button id="takeBtn" onclick="event.stopPropagation(); takeDiscard();" disabled>Take Top</button>
+          <div class="slot-meta">
+            <div class="pile-label">Discard</div>
+            <button id="takeBtn" onclick="event.stopPropagation(); takeDiscard();" disabled>Take Top</button>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Human Player Hand -->
     <div id="player-box-0" class="seat-glass">
-      <div style="display:flex; justify-content:space-between; align-items:center; padding:0 4px;">
-        <h3 id="name-0" class="seat-name" style="font-size:13px;">You</h3>
-        <div id="bal-0" class="balance" style="font-size:12px;">$100.00</div>
+      <div class="seat-top-line">
+        <h3 id="name-0" class="seat-name" style="font-size:12px;">You</h3>
+        <span class="drag-hint">Drag up to discard • Tap twice</span>
+        <span id="bal-0" class="balance" style="font-size:12px;">$100.00</span>
       </div>
       <div id="hand-0" class="hand-fan-container"></div>
-      <div class="drag-hint">Drag a card up into the Discard Zone • Tap twice to discard</div>
+    </div>
+  </div>
+
+  <!-- Spotlight Tour Overlay -->
+  <div id="tourBackdrop" class="tour-backdrop" onclick="nextTourStep()"></div>
+  <div id="tourCard" class="tour-card glass-panel">
+    <div id="tourTitle" class="tour-title">Guide</div>
+    <div id="tourBody" class="tour-body"></div>
+    <div class="tour-actions">
+      <button onclick="finishTour()" class="ghost-link-btn" style="flex:0;">Skip</button>
+      <button id="tourNextBtn" onclick="nextTourStep()">Next</button>
     </div>
   </div>
 
@@ -685,46 +656,91 @@
     const socket = io({ transports: ['websocket'], reconnection: true, reconnectionAttempts: 10 });
     let currentGameState = null, selectedTier = 10, isSoloMode = true, mySeat = 0, roomAction = 'create';
     let myPersistentBalance = 100.00, isHost = false, isActionPending = false, selectedCardIndex = -1, isSessionStopped = false;
-    let unreadCount = 0, isChatOpen = false, lastHandCards = [], newlyDrawnCardId = null, newlyDrawnTimer = null;
-    let dockPopTimer = null;
-
-    // Pointer drag state (works smoothly on iOS/Android touch & desktop mouse)
+    let unreadCount = 0, isChatOpen = false, lastHandCards = [], newlyDrawnCardId = null, newlyDrawnTimer = null, dockPopTimer = null;
     let dragState = { active: false, index: -1, ghost: null, startX: 0, startY: 0, moved: false };
 
-    // Deeper multi-layer parallax (pointer + gentle mobile tilt)
+    const TOUR_STEPS = [
+      { sel: '#deck-area', title: '1. Middle Deck', body: 'Tap Draw on your turn to pull a card. Tap the dock anytime to pop it out.' },
+      { sel: '#discard-area', title: '2. Discard Zone', body: 'Drag a card from your hand here (or tap twice) to discard, or Take Top.' },
+      { sel: '#ledgerBtn', title: '3. Ledger', body: 'Check round-by-round scores and settlements anytime.' },
+      { sel: '#sessionControlBtn', title: '4. Stop / Quit', body: 'Hosts can stop the session; other players quit into a bot seat.' }
+    ];
+    let tourIdx = -1, tourTarget = null;
+
+    function hydrateSavedProfile() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('kua_merah_profile') || 'null');
+        if (!saved) return;
+        if (saved.name) {
+          document.getElementById('playerNameInput').value = saved.name;
+          updatePersonalizedHeader(saved.name);
+        }
+        if (saved.tier) document.getElementById('roomTierSelect').value = String(saved.tier);
+        if (saved.roomCode) document.getElementById('roomCodeInput').value = saved.roomCode;
+        setPlayMode(saved.isSolo !== false);
+
+        document.getElementById('resumeCard').style.display = 'flex';
+        document.getElementById('resumeName').innerText = saved.name || 'Player 1';
+        document.getElementById('resumeSub').innerText = `${saved.isSolo !== false ? 'Solo' : 'Room ' + (saved.roomCode || 'KUA88')} • $${saved.tier || 10} Table`;
+      } catch (e) {}
+    }
+
+    function saveProfile(name, tier, isSolo, roomCode) {
+      localStorage.setItem('kua_merah_profile', JSON.stringify({ name, tier, isSolo, roomCode }));
+    }
+
+    function startSpotlightTour(force = false) {
+      if (!force && localStorage.getItem('kua_merah_tour_done') === '1') return;
+      tourIdx = 0;
+      document.getElementById('tourBackdrop').style.display = 'block';
+      document.getElementById('tourCard').style.display = 'block';
+      renderTourStep();
+    }
+
+    function renderTourStep() {
+      tourTarget?.classList.remove('tour-highlight');
+      const step = TOUR_STEPS[tourIdx];
+      if (!step) return finishTour();
+      tourTarget = document.querySelector(step.sel);
+      tourTarget?.classList.add('tour-highlight');
+      document.getElementById('tourTitle').innerText = step.title;
+      document.getElementById('tourBody').innerText = step.body;
+      document.getElementById('tourNextBtn').innerText = tourIdx === TOUR_STEPS.length - 1 ? 'Got It' : 'Next';
+    }
+
+    function nextTourStep() { tourIdx++; renderTourStep(); }
+    function finishTour() {
+      tourTarget?.classList.remove('tour-highlight');
+      tourTarget = null;
+      localStorage.setItem('kua_merah_tour_done', '1');
+      document.getElementById('tourBackdrop').style.display = 'none';
+      document.getElementById('tourCard').style.display = 'none';
+    }
+
+    // Parallax
     function updateParallax(nx, ny) {
-      const clampedX = Math.max(-1, Math.min(1, nx));
-      const clampedY = Math.max(-1, Math.min(1, ny));
-      document.documentElement.style.setProperty('--px', `${(clampedX * 18).toFixed(1)}px`);
-      document.documentElement.style.setProperty('--py', `${(clampedY * 14).toFixed(1)}px`);
+      document.documentElement.style.setProperty('--px', `${(Math.max(-1, Math.min(1, nx)) * 18).toFixed(1)}px`);
+      document.documentElement.style.setProperty('--py', `${(Math.max(-1, Math.min(1, ny)) * 14).toFixed(1)}px`);
     }
     window.addEventListener('pointermove', (e) => {
-      if (dragState.active) return;
-      updateParallax((e.clientX / window.innerWidth - 0.5) * 2, (e.clientY / window.innerHeight - 0.5) * 2);
+      if (!dragState.active) updateParallax((e.clientX / window.innerWidth - 0.5) * 2, (e.clientY / window.innerHeight - 0.5) * 2);
     }, { passive: true });
     window.addEventListener('deviceorientation', (e) => {
-      if (dragState.active || e.gamma == null || e.beta == null) return;
-      updateParallax(e.gamma / 28, (e.beta - 45) / 28);
+      if (!dragState.active && e.gamma != null && e.beta != null) updateParallax(e.gamma / 28, (e.beta - 45) / 28);
     }, { passive: true });
 
     function toggleMiddleDockPop() {
       const dock = document.getElementById('middleDock');
-      if (!dock) return;
       const willPop = !dock.classList.contains('popped-out');
       dock.classList.toggle('popped-out', willPop);
       clearTimeout(dockPopTimer);
-      if (willPop) dockPopTimer = setTimeout(() => dock.classList.remove('popped-out'), 2600);
+      if (willPop) dockPopTimer = setTimeout(() => dock.classList.remove('popped-out'), 2400);
     }
 
     function checkOrientationHint() {
       const hint = document.getElementById('rotateHint');
-      if (!hint) return;
-      const isPortraitPhone = window.innerWidth <= 820 && window.innerHeight > window.innerWidth;
-      if (isPortraitPhone && document.getElementById('startModal').style.display === 'none') {
-        hint.classList.add('show');
-      } else {
-        hint.classList.remove('show');
-      }
+      const isPortrait = window.innerWidth <= 860 && window.innerHeight > window.innerWidth;
+      hint.classList.toggle('show', isPortrait && !document.body.classList.contains('pre-login'));
     }
     window.addEventListener('resize', checkOrientationHint);
 
@@ -743,7 +759,7 @@
 
     socket.on('roomListUpdate', (list) => {
       const sel = document.getElementById('activeRoomSelect');
-      sel.innerHTML = '<option value="">-- Select a Room to Join --</option>' + list.map(r => `<option value="${r.roomCode}">${r.roomCode} ($${r.tier}) - ${r.humanCount}/4</option>`).join('');
+      sel.innerHTML = '<option value="">-- Select a Room --</option>' + list.map(r => `<option value="${r.roomCode}">${r.roomCode} ($${r.tier}) - ${r.humanCount}/4</option>`).join('');
     });
 
     socket.on('receiveReaction', (d) => {
@@ -788,10 +804,11 @@
     socket.on('ledgerHistoryData', renderLedgerUI);
     socket.on('gameSessionStopped', (d) => { isSessionStopped = true; updateControlButtons(); renderLedgerUI(d); });
 
-    setTimeout(() => { const s = document.getElementById('splashScreen'); s.style.opacity = '0'; setTimeout(() => s.style.display = 'none', 700); }, 1400);
+    setTimeout(() => { const s = document.getElementById('splashScreen'); s.style.opacity = '0'; setTimeout(() => s.style.display = 'none', 650); }, 1100);
+    hydrateSavedProfile();
 
     function mapSeatToDomIndex(seat) { return seat === mySeat ? 0 : (seat - mySeat + 4) % 4; }
-    function updatePersonalizedHeader(n) { document.getElementById('welcomeGreetingHeader').innerText = `Welcome, ${(n||'Player').trim()}! 👋`; }
+    function updatePersonalizedHeader(n) { document.getElementById('welcomeGreetingHeader').innerText = `Welcome, ${(n||'Player').trim()}`; }
     function updateBotDifficulty(v) { socket.emit('setBotDifficulty', v); }
     function openRulesModal() { document.getElementById('rulesModal').style.display = 'flex'; }
     function closeRulesModal() { document.getElementById('rulesModal').style.display = 'none'; }
@@ -817,26 +834,46 @@
     function setPlayMode(solo) { isSoloMode = solo; document.getElementById('soloModeBtn').classList.toggle('active', solo); document.getElementById('friendsModeBtn').classList.toggle('active', !solo); document.getElementById('roomCodeContainer').style.display = solo ? 'none' : 'block'; document.getElementById('botDifficultyContainer').style.display = solo ? 'block' : 'none'; }
     function setRoomAction(a) { roomAction = a; document.getElementById('createRoomBtn').classList.toggle('active', a==='create'); document.getElementById('joinRoomBtn').classList.toggle('active', a==='join'); document.getElementById('activeRoomListWrap').style.display = a==='join' ? 'block' : 'none'; }
 
+    function quickResumeGame() {
+      const saved = JSON.parse(localStorage.getItem('kua_merah_profile') || '{}');
+      setPlayMode(saved.isSolo !== false);
+      if (saved.tier) document.getElementById('roomTierSelect').value = String(saved.tier);
+      if (saved.roomCode) document.getElementById('roomCodeInput').value = saved.roomCode;
+      if (saved.name) document.getElementById('playerNameInput').value = saved.name;
+      enterGame();
+    }
+
     function enterGame() {
       selectedTier = parseFloat(document.getElementById('roomTierSelect').value);
       const name = document.getElementById('playerNameInput').value.trim() || 'Player 1';
-      localStorage.setItem('kua_merah_name', name);
+      const roomCode = document.getElementById('roomCodeInput').value.trim().toUpperCase() || 'KUA88';
+      saveProfile(name, selectedTier, isSoloMode, roomCode);
       isSessionStopped = false;
       document.getElementById('reactionToggleBtn').style.display = isSoloMode ? 'none' : 'inline-block';
       document.getElementById('chatToggleBtn').style.display = isSoloMode ? 'none' : 'inline-block';
-      socket.emit('joinRoom', { name, roomCode: document.getElementById('roomCodeInput').value, isSolo: isSoloMode, currentBalance: myPersistentBalance });
+      socket.emit('joinRoom', { name, roomCode, isSolo: isSoloMode, currentBalance: myPersistentBalance });
       socket.emit('setRoomTier', selectedTier);
       socket.emit('setBotDifficulty', isSoloMode ? document.getElementById('botDifficultySelect').value : 'normal');
       document.getElementById('startModal').style.display = 'none';
+      document.body.classList.remove('pre-login');
       checkOrientationHint();
+      setTimeout(() => startSpotlightTour(false), 450);
     }
 
-    function quitGame() { socket.emit('leaveRoom'); document.getElementById('startModal').style.display = 'flex'; document.getElementById('rotateHint').classList.remove('show'); }
+    function quitGame() {
+      socket.emit('leaveRoom');
+      finishTour();
+      document.body.classList.add('pre-login');
+      document.getElementById('startModal').style.display = 'flex';
+      document.getElementById('rotateHint').classList.remove('show');
+      hydrateSavedProfile();
+    }
+
     function updateControlButtons() {
       const btn = document.getElementById('sessionControlBtn');
-      if (isSessionStopped) { btn.innerText = '🚪 Quit'; btn.className = 'quit-btn'; }
-      else if (isSoloMode || isHost) { btn.innerText = '🛑 Stop'; btn.className = 'stop-btn'; }
-      else { btn.innerText = '🚪 Quit'; btn.className = 'quit-btn'; }
+      if (isSessionStopped) { btn.innerText = 'Quit'; btn.className = 'quit-btn'; }
+      else if (isSoloMode || isHost) { btn.innerText = 'Stop'; btn.className = 'stop-btn'; }
+      else { btn.innerText = 'Quit'; btn.className = 'quit-btn'; }
     }
     function handleSessionControl() { (isSoloMode || isHost) && !isSessionStopped ? socket.emit('stopGame') : quitGame(); }
 
@@ -857,7 +894,7 @@
     function inspectCards(type) {
       if (!currentGameState || !currentGameState.gameEnded) return;
       const list = type === 'deck' ? currentGameState.deck : currentGameState.discardPile;
-      document.getElementById('inspectTitle').innerText = `${type === 'deck' ? 'Middle Deck' : 'Discard Zone'} (${list.length})`;
+      document.getElementById('inspectTitle').innerText = `${type === 'deck' ? 'Deck' : 'Discard'} (${list.length})`;
       document.getElementById('inspectGrid').innerHTML = list.map(c => renderPokerCardHtml(c)).join('');
       document.getElementById('inspectModal').style.display = 'flex';
     }
@@ -879,10 +916,10 @@
       const sr = src.getBoundingClientRect(), dr = dst.getBoundingClientRect();
       const el = document.createElement('div');
       el.className = data.card && !data.isPrivate ? 'poker-card flying-card' : 'poker-card back flying-card';
-      el.style.left = `${sr.left}px`; el.style.top = `${sr.top}px`; el.style.width = '46px'; el.style.height = '66px';
+      el.style.left = `${sr.left}px`; el.style.top = `${sr.top}px`;
       document.body.appendChild(el);
       requestAnimationFrame(() => { el.style.left = `${dr.left}px`; el.style.top = `${dr.top}px`; });
-      setTimeout(() => el.remove(), 550);
+      setTimeout(() => el.remove(), 500);
     }
 
     function renderPokerCardHtml(card, isInteractive = false, index = 0, total = 8, isOpponent = false, isDiscard = false) {
@@ -891,19 +928,16 @@
       if (card.id === newlyDrawnCardId) cls += ' newly-drawn';
       let style = '';
       if (isDiscard) {
-        style = `transform:translate(${card.offsetX||0}px,${card.offsetY||0}px) rotate(${card.rotation||0}deg); z-index:${index+1};`;
+        style = `transform:translate(${(card.offsetX||0)*0.6}px,${(card.offsetY||0)*0.6}px) rotate(${card.rotation||0}deg); z-index:${index+1};`;
       } else if (!isOpponent && total > 1) {
         const diff = index - (total - 1) / 2;
-        const angle = diff * 3.5;
-        const y = Math.abs(diff) * Math.abs(diff) * 1.1;
-        if (selectedCardIndex === index) { cls += ' selected-to-discard'; style = `transform:translateY(-16px) rotate(${angle.toFixed(1)}deg); z-index:150;`; }
+        const angle = diff * 3.2;
+        const y = Math.abs(diff) * Math.abs(diff) * 0.9;
+        if (selectedCardIndex === index) { cls += ' selected-to-discard'; style = `transform:translateY(-14px) rotate(${angle.toFixed(1)}deg); z-index:150;`; }
         else { style = `transform:translateY(${y.toFixed(1)}px) rotate(${angle.toFixed(1)}deg); z-index:${index+10};`; }
       }
       const attrs = isInteractive ? `data-card-index="${index}" onpointerdown="startCardDrag(event, ${index})"` : '';
-      const art = ['J','Q','K'].includes(card.value)
-        ? `<div class="face-card-art"><div class="face-head">♔</div><div style="font-size:12px;">${card.suit}</div><div class="face-title">${card.value}</div></div>`
-        : `<div class="center-graphics single-pip">${card.suit}</div>`;
-      return `<div class="${cls}" ${attrs} style="${style}"><div class="corner top-left"><span class="rank">${card.value}</span><span class="suit-mini">${card.suit}</span></div><div class="corner bottom-right"><span class="rank">${card.value}</span><span class="suit-mini">${card.suit}</span></div>${art}</div>`;
+      return `<div class="${cls}" ${attrs} style="${style}"><div class="corner top-left"><span class="rank">${card.value}</span><span class="suit-mini">${card.suit}</span></div><div class="corner bottom-right"><span class="rank">${card.value}</span><span class="suit-mini">${card.suit}</span></div><div class="center-graphics single-pip">${card.suit}</div></div>`;
     }
 
     function startCardDrag(e, index) {
@@ -911,17 +945,13 @@
       if ((currentGameState.hands[mySeat] || []).length !== 8) return;
       const card = currentGameState.hands[mySeat][index];
       if (!card) return;
-
-      e.preventDefault();
-      e.stopPropagation();
+      e.preventDefault(); e.stopPropagation();
       const ghost = document.createElement('div');
       ghost.innerHTML = renderPokerCardHtml(card);
       const ghostEl = ghost.firstElementChild;
       ghostEl.classList.add('drag-ghost');
-      ghostEl.style.left = `${e.clientX}px`;
-      ghostEl.style.top = `${e.clientY}px`;
+      ghostEl.style.left = `${e.clientX}px`; ghostEl.style.top = `${e.clientY}px`;
       document.body.appendChild(ghostEl);
-
       dragState = { active: true, index, ghost: ghostEl, startX: e.clientX, startY: e.clientY, moved: false };
       document.getElementById('middleDock').classList.add('drop-ready');
       renderPlayerHand();
@@ -929,10 +959,8 @@
 
     window.addEventListener('pointermove', (e) => {
       if (!dragState.active || !dragState.ghost) return;
-      dragState.ghost.style.left = `${e.clientX}px`;
-      dragState.ghost.style.top = `${e.clientY}px`;
+      dragState.ghost.style.left = `${e.clientX}px`; dragState.ghost.style.top = `${e.clientY}px`;
       if (Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > 10) dragState.moved = true;
-
       const zone = document.getElementById('discard-area').getBoundingClientRect();
       const overDiscard = e.clientX >= zone.left - 12 && e.clientX <= zone.right + 12 && e.clientY >= zone.top - 16 && e.clientY <= zone.bottom + 16;
       document.getElementById('discard-area').classList.toggle('drag-over', overDiscard);
@@ -942,32 +970,19 @@
       if (!dragState.active) return;
       const zone = document.getElementById('discard-area').getBoundingClientRect();
       const droppedOnDiscard = e.clientX >= zone.left - 12 && e.clientX <= zone.right + 12 && e.clientY >= zone.top - 16 && e.clientY <= zone.bottom + 16;
-      const idx = dragState.index;
-      const moved = dragState.moved;
-
+      const idx = dragState.index, moved = dragState.moved;
       dragState.ghost?.remove();
       dragState = { active: false, index: -1, ghost: null, startX: 0, startY: 0, moved: false };
       document.getElementById('middleDock').classList.remove('drop-ready');
       document.getElementById('discard-area').classList.remove('drag-over');
 
       if (droppedOnDiscard && !isActionPending) {
-        isActionPending = true;
-        selectedCardIndex = -1;
-        socket.emit('discardCard', idx);
-        setTimeout(() => isActionPending = false, 400);
+        isActionPending = true; selectedCardIndex = -1; socket.emit('discardCard', idx); setTimeout(() => isActionPending = false, 400);
       } else if (!moved) {
         if (selectedCardIndex === idx && !isActionPending) {
-          isActionPending = true;
-          socket.emit('discardCard', idx);
-          selectedCardIndex = -1;
-          setTimeout(() => isActionPending = false, 400);
-        } else {
-          selectedCardIndex = idx;
-          renderPlayerHand();
-        }
-      } else {
-        renderPlayerHand();
-      }
+          isActionPending = true; socket.emit('discardCard', idx); selectedCardIndex = -1; setTimeout(() => isActionPending = false, 400);
+        } else { selectedCardIndex = idx; renderPlayerHand(); }
+      } else { renderPlayerHand(); }
     });
 
     function renderPlayerHand() {
@@ -976,10 +991,7 @@
       const canDiscard = currentGameState.turn === mySeat && !currentGameState.gameEnded && !currentGameState.isDealing && hand.length === 8;
       const div = document.getElementById('hand-0');
       div.innerHTML = hand.map((c, i) => renderPokerCardHtml(c, canDiscard, i, hand.length, false, false)).join('');
-      if (dragState.active && dragState.index >= 0) {
-        const srcEl = div.querySelector(`[data-card-index="${dragState.index}"]`);
-        if (srcEl) srcEl.classList.add('dragging-source');
-      }
+      if (dragState.active && dragState.index >= 0) div.querySelector(`[data-card-index="${dragState.index}"]`)?.classList.add('dragging-source');
     }
 
     socket.on('stateUpdate', (state) => {
@@ -991,7 +1003,7 @@
       document.getElementById('status').innerText = state.status;
       document.getElementById('actionLog').innerText = state.actionLog;
       document.getElementById('deck-count').innerText = state.deck.length;
-      document.getElementById('watermarkLabel').innerText = state.isSolo ? `♠ SOLO (${(state.botDifficulty||'normal').toUpperCase()}) ♥` : `♠ ROOM ${state.roomCode} ♥`;
+      document.getElementById('watermarkLabel').innerText = state.isSolo ? `♠ SOLO ♥` : `♠ ${state.roomCode} ♥`;
 
       const isRoundActive = !state.gameEnded && !state.sessionStopped;
       document.getElementById('middleDock')?.classList.toggle('turn-active', isRoundActive);
@@ -1008,7 +1020,7 @@
         const dom = mapSeatToDomIndex(s);
         document.getElementById(`name-${dom}`).innerText = state.playerNames[s];
         const b = state.balances[s];
-        document.getElementById(`bal-${dom}`).innerText = `${b>=0?'$':'-$'}${Math.abs(b).toFixed(2)}`;
+        document.getElementById(`bal-${dom}`).innerText = `${b>=0?'$':'-$'}${Math.abs(b).toFixed(0)}`;
         document.getElementById(`player-box-${dom}`)?.classList.toggle('active-turn', state.turn === s && isRoundActive);
         if (s !== mySeat) {
           const reveal = state.revealStage === 2 || (state.revealStage === 1 && state.winner === s);
@@ -1017,17 +1029,14 @@
       }
 
       const startBtn = document.getElementById('startMatchBtn');
-      const notice = document.getElementById('hostWaitingNotice');
-      if (state.sessionStopped) { startBtn.style.display = 'none'; notice.style.display = 'none'; }
+      if (state.sessionStopped) { startBtn.style.display = 'none'; }
       else if (state.gameEnded) {
         startBtn.style.display = 'inline-block';
-        startBtn.innerText = state.roundCount > 0 ? 'Start Next Round' : 'Start Game';
+        startBtn.innerText = state.roundCount > 0 ? 'Next' : 'Start';
         startBtn.disabled = !(isSoloMode || isHost);
-        notice.style.display = (isSoloMode || isHost) ? 'none' : 'block';
-        document.getElementById('hostNameSpan').innerText = state.playerNames[0] || 'Host';
         document.getElementById('claimWinBtn').style.display = 'none';
       } else {
-        startBtn.style.display = 'none'; notice.style.display = 'none';
+        startBtn.style.display = 'none';
         document.getElementById('claimWinBtn').style.display = checkFourPairsFront(myHand) ? 'inline-block' : 'none';
       }
 
@@ -1038,7 +1047,7 @@
 
       const disc = document.getElementById('discard');
       disc.innerHTML = state.discardPile.length
-        ? state.discardPile.slice(-5).map((c, i, arr) => renderPokerCardHtml(c, false, i, arr.length, true, true)).join('')
+        ? state.discardPile.slice(-4).map((c, i, arr) => renderPokerCardHtml(c, false, i, arr.length, true, true)).join('')
         : '<span class="empty-label">Empty</span>';
     });
   </script>
