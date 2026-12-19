@@ -7,8 +7,8 @@
   <script src="/socket.io/socket.io.js"></script>
   <style>
     :root {
-      --glass-border: rgba(255, 255, 255, 0.24);
-      --glass-highlight: rgba(255, 255, 255, 0.45);
+      --glass-border: rgba(255, 255, 255, 0.26);
+      --glass-highlight: rgba(255, 255, 255, 0.5);
       --gold: #ffd54f;
       --gold-deep: #f59e0b;
       --cyan: #38bdf8;
@@ -46,12 +46,8 @@
 
     /* Multi-layer parallax backdrop */
     .parallax-layer {
-      position: fixed;
-      inset: -12%;
-      pointer-events: none;
-      z-index: 0;
-      will-change: transform;
-      transition: transform 140ms ease-out;
+      position: fixed; inset: -12%; pointer-events: none; z-index: 0;
+      will-change: transform; transition: transform 140ms ease-out;
     }
     .parallax-aurora {
       background:
@@ -79,24 +75,21 @@
     body > *:not(.parallax-layer) { position: relative; z-index: 1; }
 
     .glass-panel {
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 36%, rgba(10, 18, 42, 0.68) 100%);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 36%, rgba(10, 18, 42, 0.72) 100%);
       backdrop-filter: blur(18px) saturate(165%);
       -webkit-backdrop-filter: blur(18px) saturate(165%);
       border: 1px solid var(--glass-border);
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), inset 0 1px 0 var(--glass-highlight);
     }
 
-    /* Hide game UI until logged in (keeps first screen strictly Welcome) */
     body.pre-login .top-header,
     body.pre-login .landscape-arena,
     body.pre-login #reactionPanel {
       display: none !important;
     }
 
-    /* Portrait rotate hint */
     .rotate-hint {
-      display: none;
-      position: fixed; inset: 0; z-index: 1800;
+      display: none; position: fixed; inset: 0; z-index: 1800;
       background: rgba(5, 10, 26, 0.92); backdrop-filter: blur(12px);
       flex-direction: column; justify-content: center; align-items: center; gap: 10px; padding: 24px;
     }
@@ -128,59 +121,52 @@
       100% { transform: translateY(-12px) rotate(6deg); }
     }
 
-    /* Modals / Welcome Screen */
+    /* Dead-center Welcome & Modals */
     .modal-overlay {
       position: fixed; inset: 0;
-      background: rgba(3, 7, 20, 0.84);
+      background: rgba(3, 7, 20, 0.82);
       backdrop-filter: blur(10px);
-      display: flex; justify-content: center; align-items: center;
-      z-index: 1000; padding: 12px;
+      display: grid; place-items: center;
+      z-index: 1000;
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     }
     .modal-box {
       background: linear-gradient(155deg, rgba(30, 48, 102, 0.94), rgba(9, 15, 36, 0.97));
       border: 1px solid rgba(192, 132, 252, 0.55);
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255,255,255,0.35);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255,255,255,0.38);
       padding: 16px 18px; border-radius: 22px;
-      max-width: 440px; width: 100%; max-height: 92dvh; overflow-y: auto;
-      text-align: left;
+      max-width: 420px; width: 100%; max-height: calc(100dvh - 28px); overflow-y: auto;
+      text-align: left; margin: auto;
     }
-    .modal-box h2, .modal-box h3 { color: var(--gold); margin: 0 0 8px 0; text-align: center; font-size: 18px; }
+    .modal-box h2, .modal-box h3 { color: var(--gold); margin: 0 0 10px 0; text-align: center; font-size: 18px; }
 
     .resume-card {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(192, 132, 252, 0.2));
-      border: 1px solid rgba(255, 213, 79, 0.65);
-      border-radius: 16px; padding: 12px; margin-bottom: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(192, 132, 252, 0.22));
+      border: 1px solid rgba(255, 213, 79, 0.68);
+      border-radius: 16px; padding: 11px 12px; margin-bottom: 10px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .resume-meta { text-align: left; }
     .resume-name { font-size: 14px; font-weight: 900; color: #fff; }
     .resume-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
 
     .mode-toggle { display: flex; gap: 8px; margin-bottom: 8px; }
     .mode-btn {
       flex: 1; padding: 9px 6px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(56, 189, 248, 0.45);
       color: #fff; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 12px;
     }
-    .mode-btn.active {
-      background: linear-gradient(180deg, #ffe082, #f59e0b);
-      color: #091124; border-color: #fff3b0;
-    }
+    .mode-btn.active { background: linear-gradient(180deg, #ffe082, #f59e0b); color: #091124; border-color: #fff3b0; }
 
     .name-input, .tier-select {
       width: 100%; padding: 9px 10px; border-radius: 12px;
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      background: rgba(5, 11, 28, 0.8); color: #fff;
+      border: 1px solid rgba(56, 189, 248, 0.5); background: rgba(5, 11, 28, 0.8); color: #fff;
       font-size: 13px; font-weight: 700; text-align: center; margin-bottom: 8px;
     }
     .tier-select { color: var(--gold); }
-
     .subtle-row { display: flex; gap: 6px; margin-top: 8px; }
     .ghost-link-btn {
       flex: 1; padding: 8px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.22);
       color: #e2e8f0; font-size: 11px; font-weight: 700;
     }
 
@@ -193,8 +179,7 @@
     .top-header h1 {
       margin: 0; font-size: clamp(13px, 2.2vw, 17px); letter-spacing: 1.2px;
       background: linear-gradient(180deg, #ffffff, #7dd3fc 55%, #ffd54f 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      white-space: nowrap;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; white-space: nowrap;
     }
     .status-pill {
       padding: 2px 9px; border-radius: 999px;
@@ -204,93 +189,98 @@
     }
     .controls-bar { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
 
-    /* Responsive Landscape Arena (fits every phone height cleanly) */
+    /* Arena */
     .landscape-arena {
       width: 100%; max-width: 1080px; flex: 1; min-height: 0;
       border-radius: 20px; padding: clamp(5px, 1.1vh, 10px);
       display: grid;
-      grid-template-rows: minmax(68px, 23%) minmax(106px, 39%) minmax(96px, 38%);
+      grid-template-rows: minmax(68px, 23%) minmax(108px, 39%) minmax(96px, 38%);
       gap: clamp(4px, 0.9vh, 8px);
       position: relative;
+      perspective: 1200px;
     }
 
-    .opponents-row {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; min-height: 0;
-    }
-
+    .opponents-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; min-height: 0; }
     .seat-glass {
       border-radius: 14px; padding: 4px 7px;
       background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(6, 13, 32, 0.65));
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      backdrop-filter: blur(14px);
-      position: relative; min-height: 0;
-      display: flex; flex-direction: column; justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(14px);
+      position: relative; min-height: 0; display: flex; flex-direction: column; justify-content: center;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
     }
     .seat-glass.active-turn {
-      border-color: var(--gold);
-      transform: translateY(-3px) scale(1.015);
-      box-shadow: 0 0 20px rgba(255, 213, 79, 0.55), inset 0 0 12px rgba(255, 213, 79, 0.2);
+      border-color: var(--gold); transform: translateY(-3px) scale(1.015);
+      box-shadow: 0 0 22px rgba(255, 213, 79, 0.58), inset 0 0 12px rgba(255, 213, 79, 0.22);
     }
     .seat-glass.active-turn::after {
-      content: "TURN";
-      position: absolute; top: -7px; right: 8px;
-      background: linear-gradient(90deg, #ffd54f, #f59e0b);
-      color: #091124; font-size: 8px; font-weight: 900;
-      padding: 1px 6px; border-radius: 999px;
+      content: "TURN"; position: absolute; top: -7px; right: 8px;
+      background: linear-gradient(90deg, #ffd54f, #f59e0b); color: #091124;
+      font-size: 8px; font-weight: 900; padding: 1px 6px; border-radius: 999px;
     }
     .seat-top-line { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
     .seat-name { margin: 0; font-size: clamp(10px, 1.8vw, 12px); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .balance { font-size: clamp(10px, 1.7vw, 11px); font-weight: 800; color: var(--gold); white-space: nowrap; }
 
-    /* Middle Dock */
+    /* Realistic 3D Pop-Out Middle Dock */
     .middle-popout-dock {
-      border-radius: 18px;
+      border-radius: 20px;
       padding: clamp(5px, 1vh, 9px) 12px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(56, 189, 248, 0.12) 45%, rgba(10, 18, 44, 0.85) 100%);
-      border: 1px solid rgba(125, 211, 252, 0.62);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.55);
-      transform: translate3d(0, 0, 0) scale(1);
+      background:
+        linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.24) 48%, transparent 72%) 0 0 / 240% 100%,
+        linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(56, 189, 248, 0.14) 42%, rgba(10, 18, 44, 0.88) 100%);
+      border: 1px solid rgba(125, 211, 252, 0.65);
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.62),
+        0 2px 0 rgba(255, 255, 255, 0.18) inset,
+        0 1px 0 rgba(255, 255, 255, 0.6) inset;
+      transform: perspective(950px) rotateX(0deg) translate3d(0, 0, 0) scale(1);
       position: relative; cursor: pointer; min-height: 0;
       display: flex; flex-direction: column; justify-content: center;
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.25s ease;
+      transition: transform 0.36s cubic-bezier(0.19, 1, 0.22, 1), box-shadow 0.36s ease, border-color 0.25s ease, background-position 0.7s ease;
+    }
+    .middle-popout-dock::before {
+      content: ""; position: absolute; inset: -1px; border-radius: 20px; pointer-events: none;
+      background: linear-gradient(180deg, rgba(255,255,255,0.45), transparent 35%, rgba(0,0,0,0.45));
+      opacity: 0.55;
     }
     .middle-popout-dock.turn-active {
-      transform: translate3d(0, -5px, 0) scale(1.015);
+      transform: perspective(950px) rotateX(3deg) translate3d(0, -6px, 24px) scale(1.015);
       border-color: var(--gold);
-      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.62), 0 0 24px rgba(255, 213, 79, 0.32);
+      box-shadow:
+        0 26px 46px rgba(0, 0, 0, 0.72),
+        0 10px 0 rgba(15, 23, 42, 0.75),
+        0 0 28px rgba(255, 213, 79, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.75);
     }
     .middle-popout-dock.popped-out,
     .middle-popout-dock.drop-ready {
-      transform: translate3d(0, -12px, 0) scale(1.04);
+      transform: perspective(950px) rotateX(6deg) translate3d(0, -18px, 64px) scale(1.055);
       z-index: 40;
       border-color: var(--emerald);
-      box-shadow: 0 24px 52px rgba(0, 0, 0, 0.72), 0 0 32px rgba(52, 211, 153, 0.5);
+      background-position: 100% 0, 0 0;
+      box-shadow:
+        0 42px 72px rgba(0, 0, 0, 0.85),
+        0 16px 0 rgba(8, 15, 36, 0.88),
+        0 0 42px rgba(52, 211, 153, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
     }
-    .dock-header {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 9px; font-weight: 800; letter-spacing: 0.6px; color: var(--gold); margin-bottom: 4px;
-    }
+
+    .dock-header { display: flex; justify-content: space-between; align-items: center; font-size: 9px; font-weight: 800; letter-spacing: 0.6px; color: var(--gold); margin-bottom: 4px; }
     .dock-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; align-items: center; min-height: 0; }
     .dock-card-slot {
-      border-radius: 14px; padding: 5px 8px;
-      background: rgba(6, 12, 30, 0.58); border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px; padding: 5px 8px; background: rgba(6, 12, 30, 0.62); border: 1px solid rgba(255, 255, 255, 0.18);
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .drop-zone-slot { border: 1.5px dashed rgba(255, 213, 79, 0.75); background: rgba(255, 213, 79, 0.08); }
     .drop-zone-slot.drag-over { border-style: solid; border-color: var(--emerald); background: rgba(52, 211, 153, 0.22); }
     .slot-meta { text-align: left; display: flex; flex-direction: column; gap: 3px; }
     .pile-label { font-size: 11px; font-weight: 800; }
-    .deck-count-label { font-size: 10px; color: #cbd5e1; }
 
     /* Cards */
     .poker-card {
-      display: inline-block;
-      width: clamp(34px, 5.2vw, 46px);
-      height: clamp(48px, 7.6vh, 66px);
-      background: linear-gradient(165deg, #ffffff 0%, #eef2ff 100%);
-      color: #111; border-radius: 8px; position: relative; font-family: "Georgia", serif;
-      border: 1px solid rgba(255, 255, 255, 0.95);
+      display: inline-block; width: clamp(34px, 5.2vw, 46px); height: clamp(48px, 7.6vh, 66px);
+      background: linear-gradient(165deg, #ffffff 0%, #eef2ff 100%); color: #111; border-radius: 8px; position: relative;
+      font-family: "Georgia", serif; border: 1px solid rgba(255, 255, 255, 0.95);
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.98);
       user-select: none; touch-action: none; flex-shrink: 0;
       transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s ease;
@@ -321,16 +311,10 @@
     .discard-container .poker-card { position: absolute; top: 2px; left: 2px; }
     .empty-label { line-height: 58px; font-size: 9px; color: #94a3b8; }
 
-    /* Player Hand */
     #player-box-0 { padding: 6px 10px; justify-content: space-between; }
-    .hand-fan-container {
-      display: flex; justify-content: center; align-items: flex-end;
-      padding: 8px 4px 2px 4px; flex: 1; min-height: 0;
-    }
+    .hand-fan-container { display: flex; justify-content: center; align-items: flex-end; padding: 8px 4px 2px 4px; flex: 1; min-height: 0; }
     #hand-0 .poker-card {
-      width: clamp(44px, 7.6vw, 66px);
-      height: clamp(64px, 14.5vh, 96px);
-      border-radius: 10px;
+      width: clamp(44px, 7.6vw, 66px); height: clamp(64px, 14.5vh, 96px); border-radius: 10px;
       margin-right: clamp(-24px, -2.6vw, -14px);
     }
     #hand-0 .poker-card:last-child { margin-right: 0; }
@@ -338,11 +322,9 @@
     #hand-0 .poker-card .center-graphics.single-pip { font-size: clamp(18px, 3.4vw, 28px); }
     .drag-hint { font-size: 9px; color: #cbd5e1; }
 
-    /* Buttons */
     button {
-      padding: 5px 10px; font-size: 11px; font-weight: 800;
-      border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.28);
-      background: linear-gradient(180deg, #ffe082, #f59e0b);
+      padding: 5px 10px; font-size: 11px; font-weight: 800; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.28); background: linear-gradient(180deg, #ffe082, #f59e0b);
       color: #091124; cursor: pointer;
     }
     button:disabled { opacity: 0.35; cursor: not-allowed; }
@@ -356,9 +338,8 @@
     .leaderboard-row.top1 { color: var(--gold); font-weight: 800; }
 
     .chat-drawer {
-      position: absolute; inset: 0; border-radius: 18px;
-      background: rgba(6, 12, 30, 0.95); backdrop-filter: blur(14px);
-      display: none; flex-direction: column; padding: 8px; z-index: 1200;
+      position: absolute; inset: 0; border-radius: 20px; background: rgba(6, 12, 30, 0.95);
+      backdrop-filter: blur(14px); display: none; flex-direction: column; padding: 8px; z-index: 1200;
     }
     .chat-messages { flex: 1; overflow-y: auto; text-align: left; font-size: 11px; display: flex; flex-direction: column; gap: 4px; }
     .chat-msg { background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 8px; }
@@ -370,25 +351,32 @@
     .reaction-panel { position: fixed; bottom: 64px; right: 10px; max-width: 230px; border-radius: 14px; padding: 7px; display: none; z-index: 2500; }
     .grid-btn { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
 
-    /* Premium First-Visit Spotlight Tour */
-    .tour-backdrop {
-      position: fixed; inset: 0; z-index: 3500;
-      background: rgba(3, 7, 20, 0.72);
-      display: none;
+    /* Dynamic Spotlight Cutout + Moving Pointer Guide */
+    .tour-layer { position: fixed; inset: 0; z-index: 3500; display: none; pointer-events: none; }
+    .tour-cutout {
+      position: fixed; border-radius: 12px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 0 9999px rgba(3, 7, 20, 0.76), 0 0 28px rgba(255, 213, 79, 0.85);
+      transition: all 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: auto;
     }
-    .tour-highlight {
-      position: relative !important;
-      z-index: 3600 !important;
-      box-shadow: 0 0 0 3px var(--gold), 0 0 36px rgba(255, 213, 79, 0.75) !important;
+    .tour-pointer {
+      position: fixed; font-size: 24px; line-height: 1; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.65));
+      transition: all 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: pointerBob 0.9s infinite ease-in-out;
+    }
+    @keyframes pointerBob {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(0, -6px) scale(1.12); }
     }
     .tour-card {
-      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
-      z-index: 3700; width: min(400px, calc(100vw - 24px));
-      border-radius: 18px; padding: 12px 14px; text-align: left;
-      display: none;
+      position: fixed; z-index: 3700; width: min(310px, calc(100vw - 24px));
+      border-radius: 16px; padding: 11px 13px; text-align: left;
+      transition: all 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: auto;
     }
-    .tour-title { font-size: 13px; font-weight: 900; color: var(--gold); }
-    .tour-body { font-size: 12px; color: #e2e8f0; margin: 4px 0 10px 0; line-height: 1.4; }
+    .tour-title { font-size: 12px; font-weight: 900; color: var(--gold); }
+    .tour-body { font-size: 11px; color: #e2e8f0; margin: 4px 0 8px 0; line-height: 1.35; }
     .tour-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   </style>
 </head>
@@ -415,15 +403,15 @@
     </div>
   </div>
 
-  <!-- Clean Welcome-First Entry Modal -->
+  <!-- Centered Welcome Modal -->
   <div id="startModal" class="modal-overlay">
     <div class="modal-box">
       <h2 id="welcomeGreetingHeader">Welcome to Kua Merah</h2>
 
       <div id="resumeCard" class="resume-card" style="display:none;">
-        <div class="resume-meta">
+        <div>
           <div id="resumeName" class="resume-name">Player 1</div>
-          <div id="resumeSub" class="resume-sub">Solo • $10 Tier</div>
+          <div id="resumeSub" class="resume-sub">Solo • $10 Table</div>
         </div>
         <button onclick="quickResumeGame()">Continue</button>
       </div>
@@ -641,14 +629,17 @@
     </div>
   </div>
 
-  <!-- Spotlight Tour Overlay -->
-  <div id="tourBackdrop" class="tour-backdrop" onclick="nextTourStep()"></div>
-  <div id="tourCard" class="tour-card glass-panel">
-    <div id="tourTitle" class="tour-title">Guide</div>
-    <div id="tourBody" class="tour-body"></div>
-    <div class="tour-actions">
-      <button onclick="finishTour()" class="ghost-link-btn" style="flex:0;">Skip</button>
-      <button id="tourNextBtn" onclick="nextTourStep()">Next</button>
+  <!-- Tracking Spotlight Guide -->
+  <div id="tourLayer" class="tour-layer">
+    <div id="tourCutout" class="tour-cutout" onclick="nextTourStep()"></div>
+    <div id="tourPointer" class="tour-pointer">👇</div>
+    <div id="tourCard" class="tour-card glass-panel">
+      <div id="tourTitle" class="tour-title">Guide</div>
+      <div id="tourBody" class="tour-body"></div>
+      <div class="tour-actions">
+        <button onclick="finishTour()" class="ghost-link-btn" style="flex:0;">Skip</button>
+        <button id="tourNextBtn" onclick="nextTourStep()">Next</button>
+      </div>
     </div>
   </div>
 
@@ -660,25 +651,21 @@
     let dragState = { active: false, index: -1, ghost: null, startX: 0, startY: 0, moved: false };
 
     const TOUR_STEPS = [
-      { sel: '#deck-area', title: '1. Middle Deck', body: 'Tap Draw on your turn to pull a card. Tap the dock anytime to pop it out.' },
-      { sel: '#discard-area', title: '2. Discard Zone', body: 'Drag a card from your hand here (or tap twice) to discard, or Take Top.' },
-      { sel: '#ledgerBtn', title: '3. Ledger', body: 'Check round-by-round scores and settlements anytime.' },
-      { sel: '#sessionControlBtn', title: '4. Stop / Quit', body: 'Hosts can stop the session; other players quit into a bot seat.' }
+      { sel: '#drawBtn', title: '1. Draw Button', body: 'Tap here on your turn to draw from the deck.' },
+      { sel: '#takeBtn', title: '2. Take Top', body: 'Or grab the latest discarded card if it helps your pairs.' },
+      { sel: '#ledgerBtn', title: '3. Ledger', body: 'Open past rounds and net settlements anytime.' },
+      { sel: '#sessionControlBtn', title: '4. Stop / Quit', body: 'Hosts stop the table; other players quit into a bot seat.' }
     ];
-    let tourIdx = -1, tourTarget = null;
+    let tourIdx = -1;
 
     function hydrateSavedProfile() {
       try {
         const saved = JSON.parse(localStorage.getItem('kua_merah_profile') || 'null');
         if (!saved) return;
-        if (saved.name) {
-          document.getElementById('playerNameInput').value = saved.name;
-          updatePersonalizedHeader(saved.name);
-        }
+        if (saved.name) { document.getElementById('playerNameInput').value = saved.name; updatePersonalizedHeader(saved.name); }
         if (saved.tier) document.getElementById('roomTierSelect').value = String(saved.tier);
         if (saved.roomCode) document.getElementById('roomCodeInput').value = saved.roomCode;
         setPlayMode(saved.isSolo !== false);
-
         document.getElementById('resumeCard').style.display = 'flex';
         document.getElementById('resumeName').innerText = saved.name || 'Player 1';
         document.getElementById('resumeSub').innerText = `${saved.isSolo !== false ? 'Solo' : 'Room ' + (saved.roomCode || 'KUA88')} • $${saved.tier || 10} Table`;
@@ -692,32 +679,55 @@
     function startSpotlightTour(force = false) {
       if (!force && localStorage.getItem('kua_merah_tour_done') === '1') return;
       tourIdx = 0;
-      document.getElementById('tourBackdrop').style.display = 'block';
-      document.getElementById('tourCard').style.display = 'block';
-      renderTourStep();
+      document.getElementById('tourLayer').style.display = 'block';
+      positionTourStep();
     }
 
-    function renderTourStep() {
-      tourTarget?.classList.remove('tour-highlight');
+    function positionTourStep() {
       const step = TOUR_STEPS[tourIdx];
       if (!step) return finishTour();
-      tourTarget = document.querySelector(step.sel);
-      tourTarget?.classList.add('tour-highlight');
+      const target = document.querySelector(step.sel);
+      if (!target) return finishTour();
+
+      const r = target.getBoundingClientRect();
+      const pad = 5;
+      const cutout = document.getElementById('tourCutout');
+      cutout.style.left = `${Math.max(4, r.left - pad)}px`;
+      cutout.style.top = `${Math.max(4, r.top - pad)}px`;
+      cutout.style.width = `${Math.max(36, r.width + pad * 2)}px`;
+      cutout.style.height = `${Math.max(28, r.height + pad * 2)}px`;
+
+      const pointer = document.getElementById('tourPointer');
+      const card = document.getElementById('tourCard');
+      const cardW = Math.min(310, window.innerWidth - 24);
+      const placeBelow = r.bottom + 118 < window.innerHeight;
+
+      if (placeBelow) {
+        pointer.innerText = '👆';
+        pointer.style.left = `${r.left + r.width / 2 - 12}px`;
+        pointer.style.top = `${r.bottom + 6}px`;
+        card.style.top = `${r.bottom + 36}px`;
+      } else {
+        pointer.innerText = '👇';
+        pointer.style.left = `${r.left + r.width / 2 - 12}px`;
+        pointer.style.top = `${Math.max(8, r.top - 32)}px`;
+        card.style.top = `${Math.max(8, r.top - 126)}px`;
+      }
+
+      const centeredLeft = r.left + r.width / 2 - cardW / 2;
+      card.style.left = `${Math.max(12, Math.min(window.innerWidth - cardW - 12, centeredLeft))}px`;
+
       document.getElementById('tourTitle').innerText = step.title;
       document.getElementById('tourBody').innerText = step.body;
-      document.getElementById('tourNextBtn').innerText = tourIdx === TOUR_STEPS.length - 1 ? 'Got It' : 'Next';
+      document.getElementById('tourNextBtn').innerText = tourIdx === TOUR_STEPS.length - 1 ? 'Done' : 'Next';
     }
 
-    function nextTourStep() { tourIdx++; renderTourStep(); }
+    function nextTourStep() { tourIdx++; positionTourStep(); }
     function finishTour() {
-      tourTarget?.classList.remove('tour-highlight');
-      tourTarget = null;
       localStorage.setItem('kua_merah_tour_done', '1');
-      document.getElementById('tourBackdrop').style.display = 'none';
-      document.getElementById('tourCard').style.display = 'none';
+      document.getElementById('tourLayer').style.display = 'none';
     }
 
-    // Parallax
     function updateParallax(nx, ny) {
       document.documentElement.style.setProperty('--px', `${(Math.max(-1, Math.min(1, nx)) * 18).toFixed(1)}px`);
       document.documentElement.style.setProperty('--py', `${(Math.max(-1, Math.min(1, ny)) * 14).toFixed(1)}px`);
@@ -742,11 +752,14 @@
       const isPortrait = window.innerWidth <= 860 && window.innerHeight > window.innerWidth;
       hint.classList.toggle('show', isPortrait && !document.body.classList.contains('pre-login'));
     }
-    window.addEventListener('resize', checkOrientationHint);
+    window.addEventListener('resize', () => {
+      checkOrientationHint();
+      if (document.getElementById('tourLayer').style.display === 'block') positionTourStep();
+    });
 
     socket.on('hostPromoted', () => { isHost = true; updateControlButtons(); });
     socket.on('joinedRoomSuccess', (d) => { mySeat = d.seat; isHost = d.isHost; updateControlButtons(); });
-    socket.on('privateRuleAlert', (m) => { document.getElementById('ruleAlertText').innerText = m; document.getElementById('ruleAlertModal').style.display = 'flex'; });
+    socket.on('privateRuleAlert', (m) => { document.getElementById('ruleAlertText').innerText = m; document.getElementById('ruleAlertModal').style.display = 'grid'; });
     socket.on('cardSound', (t) => playCardSound(t));
     socket.on('animateCard', (d) => triggerCardAnimation(d));
 
@@ -780,14 +793,14 @@
       if (d.playerIdx !== mySeat) return;
       document.getElementById('stealPromptText').innerText = `${d.name} discarded a winning card!`;
       document.getElementById('stealCardPreview').innerHTML = renderPokerCardHtml(d.card);
-      document.getElementById('stealModal').style.display = 'flex';
+      document.getElementById('stealModal').style.display = 'grid';
     });
 
     socket.on('showWinnerAnnouncement', (d) => {
       document.getElementById('announceTitle').innerText = d.winnerIdx === mySeat ? '🏆 YOU WIN!' : '🎉 ROUND WINNER!';
       document.getElementById('announceWinnerName').innerText = d.winnerName;
       document.getElementById('announceWinningsText').innerText = `+$${Number(d.winnings).toFixed(2)}`;
-      document.getElementById('winnerAnnounceModal').style.display = 'flex';
+      document.getElementById('winnerAnnounceModal').style.display = 'grid';
     });
 
     socket.on('roundResultBreakdown', (d) => {
@@ -798,7 +811,7 @@
         return `<div class="breakdown-row"><span>${n}</span><span style="color:${c>=0?'#34d399':'#f87171'}; font-weight:800;">${c>=0?'+':'-'}$${Math.abs(c).toFixed(2)}</span></div>`;
       }).join('');
       document.getElementById('breakdownNewBalance').innerText = `$${Number(d.balances[mySeat]).toFixed(2)}`;
-      document.getElementById('breakdownModal').style.display = 'flex';
+      document.getElementById('breakdownModal').style.display = 'grid';
     });
 
     socket.on('ledgerHistoryData', renderLedgerUI);
@@ -810,11 +823,11 @@
     function mapSeatToDomIndex(seat) { return seat === mySeat ? 0 : (seat - mySeat + 4) % 4; }
     function updatePersonalizedHeader(n) { document.getElementById('welcomeGreetingHeader').innerText = `Welcome, ${(n||'Player').trim()}`; }
     function updateBotDifficulty(v) { socket.emit('setBotDifficulty', v); }
-    function openRulesModal() { document.getElementById('rulesModal').style.display = 'flex'; }
+    function openRulesModal() { document.getElementById('rulesModal').style.display = 'grid'; }
     function closeRulesModal() { document.getElementById('rulesModal').style.display = 'none'; }
-    function openLeaderboardModal() { socket.emit('getLeaderboard'); document.getElementById('leaderboardModal').style.display = 'flex'; }
+    function openLeaderboardModal() { socket.emit('getLeaderboard'); document.getElementById('leaderboardModal').style.display = 'grid'; }
     function closeLeaderboardModal() { document.getElementById('leaderboardModal').style.display = 'none'; }
-    function openDeclareModal() { document.getElementById('declareModal').style.display = 'flex'; }
+    function openDeclareModal() { document.getElementById('declareModal').style.display = 'grid'; }
     function closeDeclareModal() { document.getElementById('declareModal').style.display = 'none'; }
     function closeBreakdownModal() { document.getElementById('breakdownModal').style.display = 'none'; }
     function closeLedgerModal() { document.getElementById('ledgerModal').style.display = 'none'; }
@@ -861,10 +874,9 @@
     }
 
     function quitGame() {
-      socket.emit('leaveRoom');
-      finishTour();
+      socket.emit('leaveRoom'); finishTour();
       document.body.classList.add('pre-login');
-      document.getElementById('startModal').style.display = 'flex';
+      document.getElementById('startModal').style.display = 'grid';
       document.getElementById('rotateHint').classList.remove('show');
       hydrateSavedProfile();
     }
@@ -881,7 +893,7 @@
       document.getElementById('ledgerRoundCounter').innerText = `Rounds: ${d.roundCount || 0}`;
       document.getElementById('roundHistoryLogs').innerHTML = (d.roundLogs || []).map(r => `<div class="breakdown-row"><span>R${r.roundNumber}: ${r.winnerName}</span><span>+$${Number(r.totalWinnings).toFixed(2)}</span></div>`).join('');
       document.getElementById('playerSettlementSummaries').innerHTML = (d.playerSummaries || []).map(p => `<div class="breakdown-row"><span>${p.name}</span><span>${p.netChange>=0?'+':'-'}$${Math.abs(p.netChange).toFixed(2)}</span></div>`).join('');
-      document.getElementById('ledgerModal').style.display = 'flex';
+      document.getElementById('ledgerModal').style.display = 'grid';
     }
 
     function checkFourPairsFront(hand) {
@@ -896,7 +908,7 @@
       const list = type === 'deck' ? currentGameState.deck : currentGameState.discardPile;
       document.getElementById('inspectTitle').innerText = `${type === 'deck' ? 'Deck' : 'Discard'} (${list.length})`;
       document.getElementById('inspectGrid').innerHTML = list.map(c => renderPokerCardHtml(c)).join('');
-      document.getElementById('inspectModal').style.display = 'flex';
+      document.getElementById('inspectModal').style.display = 'grid';
     }
 
     function playCardSound(type) {
@@ -927,12 +939,9 @@
       let cls = card.isRed ? 'poker-card red' : 'poker-card';
       if (card.id === newlyDrawnCardId) cls += ' newly-drawn';
       let style = '';
-      if (isDiscard) {
-        style = `transform:translate(${(card.offsetX||0)*0.6}px,${(card.offsetY||0)*0.6}px) rotate(${card.rotation||0}deg); z-index:${index+1};`;
-      } else if (!isOpponent && total > 1) {
-        const diff = index - (total - 1) / 2;
-        const angle = diff * 3.2;
-        const y = Math.abs(diff) * Math.abs(diff) * 0.9;
+      if (isDiscard) style = `transform:translate(${(card.offsetX||0)*0.6}px,${(card.offsetY||0)*0.6}px) rotate(${card.rotation||0}deg); z-index:${index+1};`;
+      else if (!isOpponent && total > 1) {
+        const diff = index - (total - 1) / 2, angle = diff * 3.2, y = Math.abs(diff) * Math.abs(diff) * 0.9;
         if (selectedCardIndex === index) { cls += ' selected-to-discard'; style = `transform:translateY(-14px) rotate(${angle.toFixed(1)}deg); z-index:150;`; }
         else { style = `transform:translateY(${y.toFixed(1)}px) rotate(${angle.toFixed(1)}deg); z-index:${index+10};`; }
       }
@@ -975,13 +984,10 @@
       dragState = { active: false, index: -1, ghost: null, startX: 0, startY: 0, moved: false };
       document.getElementById('middleDock').classList.remove('drop-ready');
       document.getElementById('discard-area').classList.remove('drag-over');
-
-      if (droppedOnDiscard && !isActionPending) {
-        isActionPending = true; selectedCardIndex = -1; socket.emit('discardCard', idx); setTimeout(() => isActionPending = false, 400);
-      } else if (!moved) {
-        if (selectedCardIndex === idx && !isActionPending) {
-          isActionPending = true; socket.emit('discardCard', idx); selectedCardIndex = -1; setTimeout(() => isActionPending = false, 400);
-        } else { selectedCardIndex = idx; renderPlayerHand(); }
+      if (droppedOnDiscard && !isActionPending) { isActionPending = true; selectedCardIndex = -1; socket.emit('discardCard', idx); setTimeout(() => isActionPending = false, 400); }
+      else if (!moved) {
+        if (selectedCardIndex === idx && !isActionPending) { isActionPending = true; socket.emit('discardCard', idx); selectedCardIndex = -1; setTimeout(() => isActionPending = false, 400); }
+        else { selectedCardIndex = idx; renderPlayerHand(); }
       } else { renderPlayerHand(); }
     });
 
@@ -995,11 +1001,7 @@
     }
 
     socket.on('stateUpdate', (state) => {
-      currentGameState = state;
-      isActionPending = false;
-      isHost = socket.id === state.hostId;
-      updateControlButtons();
-
+      currentGameState = state; isActionPending = false; isHost = socket.id === state.hostId; updateControlButtons();
       document.getElementById('status').innerText = state.status;
       document.getElementById('actionLog').innerText = state.actionLog;
       document.getElementById('deck-count').innerText = state.deck.length;
