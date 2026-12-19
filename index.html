@@ -92,13 +92,18 @@
       display: grid; place-items: center; padding: 14px;
     }
     .sheet {
-      width: 100%; max-width: 440px; max-height: calc(100dvh - 28px); overflow-y: auto;
+      width: 100%; max-width: 480px; max-height: calc(100dvh - 28px); overflow-y: auto;
       background: linear-gradient(180deg, rgba(22, 53, 46, 0.97), rgba(9, 23, 20, 0.99));
       border: 1px solid var(--line); border-radius: 22px; padding: 22px 20px;
       box-shadow: var(--shadow); text-align: left;
     }
     .sheet-title { margin: 0 0 4px 0; font-size: 20px; font-weight: 700; text-align: center; color: var(--ivory); }
     .sheet-caption { margin: 0 0 14px 0; font-size: 12px; color: var(--muted); text-align: center; }
+    .win-story {
+      margin: 8px 0 10px 0; padding: 8px 10px; border-radius: 12px;
+      background: rgba(223, 184, 99, 0.12); border: 1px solid rgba(245, 220, 156, 0.3);
+      font-size: 12px; font-weight: 600; color: var(--gold-hi); text-align: center;
+    }
     .tour-hint { margin: 8px 0 0 0; font-size: 11px; color: var(--gold-hi); text-align: center; opacity: 0.92; }
 
     .seg {
@@ -294,8 +299,19 @@
     .row-item { display: flex; justify-content: space-between; padding: 7px 2px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 12px; }
     .row-item.leader { color: var(--gold-hi); font-weight: 700; }
 
-    .reveal-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
-    .reveal-hand .card { width: 42px; height: 60px; }
+    .showdown-grid { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 12px 0; }
+    .showdown-seat {
+      padding: 8px 10px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .showdown-seat.winner {
+      background: rgba(223, 184, 99, 0.14); border-color: rgba(245, 220, 156, 0.55);
+    }
+    .showdown-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+    .reveal-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+    .reveal-hand .card { width: 38px; height: 54px; }
+    .reveal-hand .card .corner { font-size: 9px; }
+    .reveal-hand .card .pip { font-size: 16px; }
   </style>
 </head>
 <body class="pre-login">
@@ -377,8 +393,9 @@
     <div class="sheet" style="text-align:center;">
       <p class="sheet-caption" id="announceTitle" style="color:var(--gold-hi); font-weight:700;">ROUND WINNER</p>
       <h2 class="sheet-title" id="announceWinnerName">Player 1</h2>
-      <div id="announceWinningsText" style="font-size:22px; font-weight:700; color:var(--jade); margin-top:8px;">+$15.00</div>
-      <div id="announceWinningHand" class="reveal-hand"></div>
+      <div id="announceWinningsText" style="font-size:22px; font-weight:700; color:var(--jade); margin-top:6px;">+$15.00</div>
+      <div class="win-story" id="announceWinReason"></div>
+      <div class="showdown-grid" id="announceAllHands"></div>
     </div>
   </div>
   <div class="scrim" id="declareModal" style="display:none;">
@@ -395,7 +412,8 @@
     <div class="sheet">
       <h2 class="sheet-title">Round Summary</h2>
       <p class="sheet-caption" id="breakdownWinnerSubtitle"></p>
-      <div id="breakdownWinningHand" class="reveal-hand" style="margin:8px 0 12px 0;"></div>
+      <div class="win-story" id="breakdownWinReason"></div>
+      <div class="showdown-grid" id="breakdownAllHands"></div>
       <div id="breakdownList"></div>
       <div style="text-align:center; margin:12px 0; font-size:13px; color:var(--gold-hi); font-weight:700;">Balance: <span id="breakdownNewBalance">$100.00</span></div>
       <button class="btn-primary" style="width:100%;" onclick="closeBreakdownModal()">Continue</button>
@@ -746,6 +764,28 @@
     }
     window.addEventListener('resize', () => { if (document.getElementById('tourLayer').style.display === 'block') placeTourStep(); });
 
+    function renderAllHandsShowdown(containerId, allHands, playerNames, winnerIdx) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const hands = allHands || currentGameState?.hands || [];
+      const names = playerNames || currentGameState?.playerNames || [];
+      if (!hands.length) { box.innerHTML = ''; return; }
+      box.innerHTML = hands.map((hand, s) => {
+        const isWin = s === winnerIdx;
+        const label = names[s] || `Seat ${s + 1}`;
+        const cardsHtml = (hand || []).map(c => renderPokerCardHtml(c, false, 0, 1, true)).join('');
+        return `
+          <div class="showdown-seat ${isWin ? 'winner' : ''}">
+            <div class="showdown-head">
+              <span>${label}${s === mySeat ? ' (You)' : ''}</span>
+              <span style="color:${isWin ? 'var(--gold-hi)' : 'var(--muted)'};">${isWin ? 'WINNER' : `${(hand || []).length} cards`}</span>
+            </div>
+            <div class="reveal-hand">${cardsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
     socket.on('hostPromoted', () => { isHost = true; updateControlButtons(); });
     socket.on('joinedRoomSuccess', (d) => { mySeat = d.seat; isHost = d.isHost; lastAnimatedSeq = -1; lastDealDeckCount = null; updateControlButtons(); });
     socket.on('privateRuleAlert', (m) => { document.getElementById('ruleAlertText').innerText = m; document.getElementById('ruleAlertModal').style.display = 'grid'; });
@@ -784,15 +824,15 @@
       document.getElementById('announceTitle').innerText = d.winnerIdx === mySeat ? 'YOU WIN' : 'ROUND WINNER';
       document.getElementById('announceWinnerName').innerText = d.winnerName;
       document.getElementById('announceWinningsText').innerText = `+$${Number(d.winnings).toFixed(2)}`;
-      const hand = d.winningHand || currentGameState?.hands?.[d.winnerIdx] || [];
-      document.getElementById('announceWinningHand').innerHTML = hand.map(c => renderPokerCardHtml(c, false, 0, 1, true)).join('');
+      document.getElementById('announceWinReason').innerText = d.winReason || `${d.winnerName} completed 4 pairs.`;
+      renderAllHandsShowdown('announceAllHands', d.allHands, d.playerNames, d.winnerIdx);
       document.getElementById('winnerAnnounceModal').style.display = 'grid';
     });
     socket.on('roundResultBreakdown', (d) => {
       document.getElementById('winnerAnnounceModal').style.display = 'none';
       document.getElementById('breakdownWinnerSubtitle').innerText = `${d.winnerName} · ${d.points} pts`;
-      const hand = d.winningHand || currentGameState?.hands?.[d.winnerIdx] || [];
-      document.getElementById('breakdownWinningHand').innerHTML = hand.map(c => renderPokerCardHtml(c, false, 0, 1, true)).join('');
+      document.getElementById('breakdownWinReason').innerText = d.winReason || `${d.winnerName} completed 4 pairs.`;
+      renderAllHandsShowdown('breakdownAllHands', d.allHands, d.playerNames, d.winnerIdx);
       document.getElementById('breakdownList').innerHTML = d.playerNames.map((n, i) => {
         const c = d.netChanges[i];
         return `<div class="row-item"><span>${n}</span><span style="color:${c>=0?'var(--jade)':'#ff9b9b'};">${c>=0?'+':'-'}$${Math.abs(c).toFixed(2)}</span></div>`;
@@ -874,7 +914,7 @@
 
     function renderLedgerUI(d) {
       document.getElementById('ledgerRoundCounter').innerText = `Rounds played: ${d.roundCount || 0}`;
-      document.getElementById('roundHistoryLogs').innerHTML = (d.roundLogs || []).map(r => `<div class="row-item"><span>R${r.roundNumber} · ${r.winnerName}</span><span>+$${Number(r.totalWinnings).toFixed(2)}</span></div>`).join('');
+      document.getElementById('roundHistoryLogs').innerHTML = (d.roundLogs || []).map(r => `<div class="row-item"><span>R${r.roundNumber} · ${r.winnerName}${r.winReason ? ` (${r.winReason})` : ''}</span><span>+$${Number(r.totalWinnings).toFixed(2)}</span></div>`).join('');
       document.getElementById('playerSettlementSummaries').innerHTML = (d.playerSummaries || []).map(p => `<div class="row-item"><span>${p.name}</span><span>${p.netChange>=0?'+':'-'}$${Math.abs(p.netChange).toFixed(2)}</span></div>`).join('');
       document.getElementById('ledgerModal').style.display = 'grid';
     }
